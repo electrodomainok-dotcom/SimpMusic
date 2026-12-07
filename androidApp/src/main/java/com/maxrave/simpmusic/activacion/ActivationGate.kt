@@ -1,0 +1,294 @@
+package com.maxrave.simpmusic.activacion
+
+// ============================================================
+// Pantalla de activación por código único — VYBRA (SimpMusic)
+// Sin dependencias nuevas: usa HttpURLConnection + org.json,
+// que ya vienen con Android. Pegar este archivo en el módulo
+// de Android, junto a la MainActivity.
+//
+// Las 2 constantes de Supabase ya están cargadas con el proyecto
+// simpmusic-clientes de Mathias. La ANON KEY es pública (va en
+// todas las apps), NO pongas nunca la service_role key acá.
+//
+// v2: revalidación EN VIVO. Además de validar al abrir, vuelve
+// a validar cada 60 segundos y cada vez que la app vuelve a
+// primer plano. Si el código vence o se da de baja desde el
+// panel, la app se bloquea sola en menos de un minuto.
+// ============================================================
+
+import android.content.Context
+import android.provider.Settings
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+private const val SUPABASE_URL = "https://kvthbonhaamxmfqmeemi.supabase.co"
+private const val SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dGhib25oYWFteG1mcW1lZW1pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTQ3MzIsImV4cCI6MjExMjE5MDczMn0.KG6LqYx2YyLzoscX0pWrCy4I9Roi2UpaLVE_jmBF2PE"
+
+private const val PREFS = "activacion"
+private const val KEY_CODIGO = "codigo_guardado"
+private const val REVALIDAR_CADA_MS = 60_000L
+
+private fun deviceId(context: Context): String =
+    Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "sin-id"
+
+/** Devuelve: ok | no_existe | vencido | desactivado | otro_dispositivo | sin_conexion */
+private suspend fun validarCodigo(context: Context, codigo: String): String =
+    withContext(Dispatchers.IO) {
+        try {
+            val url = URL("$SUPABASE_URL/rest/v1/rpc/validar_codigo")
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("apikey", SUPABASE_ANON_KEY)
+                setRequestProperty("Authorization", "Bearer $SUPABASE_ANON_KEY")
+            }
+            val body = JSONObject()
+                .put("p_codigo", codigo)
+                .put("p_device", deviceId(context))
+                .toString()
+            conn.outputStream.use { it.write(body.toByteArray()) }
+            if (conn.responseCode !in 200..299) return@withContext "sin_conexion"
+            val respuesta = conn.inputStream.bufferedReader().readText().trim()
+            respuesta.trim('"') // la función devuelve un texto JSON: "ok"
+        } catch (e: Exception) {
+            "sin_conexion"
+        }
+    }
+
+private data class Textos(
+    val titulo: String,
+    val subtitulo: String,
+    val etiqueta: String,
+    val boton: String,
+    val noExiste: String,
+    val vencido: String,
+    val desactivado: String,
+    val otroDispositivo: String,
+    val sinConexion: String,
+)
+
+private fun textos(): Textos = when (java.util.Locale.getDefault().language) {
+    "en" -> Textos(
+        titulo = "Activate your account",
+        subtitulo = "Enter the code we sent you on WhatsApp.",
+        etiqueta = "8-digit code",
+        boton = "Enter",
+        noExiste = "That code does not exist. Check that you typed it correctly.",
+        vencido = "Your code has expired. Message us on WhatsApp to renew it.",
+        desactivado = "This code is deactivated. Message us on WhatsApp.",
+        otroDispositivo = "This code is already used on another phone.",
+        sinConexion = "Could not validate. Check your connection and try again.",
+    )
+    "pt" -> Textos(
+        titulo = "Ative sua conta",
+        subtitulo = "Digite o código que enviamos pelo WhatsApp.",
+        etiqueta = "Código de 8 dígitos",
+        boton = "Entrar",
+        noExiste = "Esse código não existe. Verifique se digitou corretamente.",
+        vencido = "Seu código venceu. Chame a gente no WhatsApp para renovar.",
+        desactivado = "Este código está desativado. Chame a gente no WhatsApp.",
+        otroDispositivo = "Este código já é usado em outro celular.",
+        sinConexion = "Não foi possível validar. Verifique sua conexão e tente de novo.",
+    )
+    else -> Textos(
+        titulo = "Activá tu cuenta",
+        subtitulo = "Ingresá el código que te pasamos por WhatsApp.",
+        etiqueta = "Código de 8 dígitos",
+        boton = "Ingresar",
+        noExiste = "Ese código no existe. Revisá que esté bien escrito.",
+        vencido = "Tu código venció. Escribinos por WhatsApp para renovarlo.",
+        desactivado = "Este código está desactivado. Escribinos por WhatsApp.",
+        otroDispositivo = "Este código ya se usa en otro celular.",
+        sinConexion = "No se pudo validar. Revisá tu conexión e intentá de nuevo.",
+    )
+}
+
+private fun mensajePara(resultado: String): String {
+    val t = textos()
+    return when (resultado) {
+        "no_existe" -> t.noExiste
+        "vencido" -> t.vencido
+        "desactivado" -> t.desactivado
+        "otro_dispositivo" -> t.otroDispositivo
+        else -> t.sinConexion
+    }
+}
+
+private fun esRechazo(resultado: String): Boolean =
+    resultado == "vencido" || resultado == "desactivado" ||
+        resultado == "otro_dispositivo" || resultado == "no_existe"
+
+/**
+ * Envolvé la pantalla principal de la app con este componente:
+ *
+ *   setContent {
+ *       ActivationGate { PantallaPrincipalDeSimpMusic() }
+ *   }
+ *
+ * Si ya hay un código guardado lo revalida solo al abrir, cada
+ * 60 segundos y al volver a primer plano: si venció o lo diste
+ * de baja, la app se bloquea sola. Si no hay conexión y ya
+ * había entrado antes, lo deja pasar.
+ */
+@Composable
+fun ActivationGate(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    var autorizado by remember { mutableStateOf(false) }
+    var cargando by remember { mutableStateOf(true) }
+    var codigo by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun revocar(resultado: String) {
+        prefs.edit().remove(KEY_CODIGO).apply()
+        error = mensajePara(resultado)
+        autorizado = false
+        cargando = false
+    }
+
+    suspend fun revalidarGuardado(): Boolean {
+        val guardado = prefs.getString(KEY_CODIGO, null)
+        if (guardado.isNullOrBlank()) return false
+        val resultado = validarCodigo(context, guardado)
+        return if (resultado == "ok" || resultado == "sin_conexion") {
+            true
+        } else {
+            revocar(resultado)
+            false
+        }
+    }
+
+    // Validación inicial
+    LaunchedEffect(Unit) {
+        val guardado = prefs.getString(KEY_CODIGO, null)
+        if (guardado.isNullOrBlank()) {
+            cargando = false
+        } else if (revalidarGuardado()) {
+            autorizado = true
+            cargando = false
+        }
+    }
+
+    // Revalidación periódica mientras la app está autorizada
+    LaunchedEffect(autorizado) {
+        if (!autorizado) return@LaunchedEffect
+        while (true) {
+            delay(REVALIDAR_CADA_MS)
+            if (!revalidarGuardado()) break
+        }
+    }
+
+    // Revalidación al volver a primer plano
+    DisposableEffect(lifecycleOwner, autorizado) {
+        if (!autorizado) return@DisposableEffect onDispose { }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                scope.launch { revalidarGuardado() }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    when {
+        autorizado -> content()
+        cargando -> Column(
+            modifier = Modifier.fillMaxSize().padding(24.dp),
+            verticalArrangement = Arrangement.Center
+        ) { CircularProgressIndicator() }
+
+        else -> Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF0A0618), Color(0xFF2E0A52), Color(0xFF0A0618))
+                    )
+                )
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            val t = textos()
+            Text(t.titulo, style = MaterialTheme.typography.headlineMedium)
+            Text(
+                t.subtitulo,
+                modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
+            )
+            OutlinedTextField(
+                value = codigo,
+                onValueChange = { codigo = it.filter { c -> c.isDigit() }.take(8) },
+                label = { Text(t.etiqueta) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+            error?.let {
+                Text(
+                    it,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
+            Button(
+                onClick = {
+                    cargando = true
+                    error = null
+                    scope.launch {
+                        val r = validarCodigo(context, codigo.trim())
+                        cargando = false
+                        if (r == "ok") {
+                            prefs.edit().putString(KEY_CODIGO, codigo.trim()).apply()
+                            autorizado = true
+                        } else {
+                            error = mensajePara(r)
+                        }
+                    }
+                },
+                enabled = codigo.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FE0)),
+                modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
+            ) { Text(textos().boton) }
+        }
+    }
+}
