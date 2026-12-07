@@ -2,12 +2,15 @@ package com.maxrave.simpmusic.activacion
 
 import android.content.Context
 import android.provider.Settings
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -20,7 +23,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -64,12 +70,63 @@ private suspend fun validarCodigo(context: Context, codigo: String): String =
         }
     }
 
-private fun mensajePara(resultado: String): String = when (resultado) {
-    "no_existe" -> "Ese código no existe. Revisá que esté bien escrito."
-    "vencido" -> "Tu código venció. Escribinos por WhatsApp para renovarlo."
-    "desactivado" -> "Este código está desactivado. Escribinos por WhatsApp."
-    "otro_dispositivo" -> "Este código ya se usa en otro celular."
-    else -> "No se pudo validar. Revisá tu conexión e intentá de nuevo."
+private data class Textos(
+    val titulo: String,
+    val subtitulo: String,
+    val etiqueta: String,
+    val boton: String,
+    val noExiste: String,
+    val vencido: String,
+    val desactivado: String,
+    val otroDispositivo: String,
+    val sinConexion: String,
+)
+
+private fun textos(): Textos = when (java.util.Locale.getDefault().language) {
+    "en" -> Textos(
+        titulo = "Activate your account",
+        subtitulo = "Enter the code we sent you on WhatsApp.",
+        etiqueta = "8-digit code",
+        boton = "Enter",
+        noExiste = "That code does not exist. Check that you typed it correctly.",
+        vencido = "Your code has expired. Message us on WhatsApp to renew it.",
+        desactivado = "This code is deactivated. Message us on WhatsApp.",
+        otroDispositivo = "This code is already used on another phone.",
+        sinConexion = "Could not validate. Check your connection and try again.",
+    )
+    "pt" -> Textos(
+        titulo = "Ative sua conta",
+        subtitulo = "Digite o código que enviamos pelo WhatsApp.",
+        etiqueta = "Código de 8 dígitos",
+        boton = "Entrar",
+        noExiste = "Esse código não existe. Verifique se digitou corretamente.",
+        vencido = "Seu código venceu. Chame a gente no WhatsApp para renovar.",
+        desactivado = "Este código está desativado. Chame a gente no WhatsApp.",
+        otroDispositivo = "Este código já é usado em outro celular.",
+        sinConexion = "Não foi possível validar. Verifique sua conexão e tente de novo.",
+    )
+    else -> Textos(
+        titulo = "Activá tu cuenta",
+        subtitulo = "Ingresá el código que te pasamos por WhatsApp.",
+        etiqueta = "Código de 8 dígitos",
+        boton = "Ingresar",
+        noExiste = "Ese código no existe. Revisá que esté bien escrito.",
+        vencido = "Tu código venció. Escribinos por WhatsApp para renovarlo.",
+        desactivado = "Este código está desactivado. Escribinos por WhatsApp.",
+        otroDispositivo = "Este código ya se usa en otro celular.",
+        sinConexion = "No se pudo validar. Revisá tu conexión e intentá de nuevo.",
+    )
+}
+
+private fun mensajePara(resultado: String): String {
+    val t = textos()
+    return when (resultado) {
+        "no_existe" -> t.noExiste
+        "vencido" -> t.vencido
+        "desactivado" -> t.desactivado
+        "otro_dispositivo" -> t.otroDispositivo
+        else -> t.sinConexion
+    }
 }
 
 @Composable
@@ -106,19 +163,28 @@ fun ActivationGate(content: @Composable () -> Unit) {
         ) { CircularProgressIndicator() }
 
         else -> Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF0A0618), Color(0xFF2E0A52), Color(0xFF0A0618))
+                    )
+                )
+                .padding(24.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text("Activá tu cuenta", style = MaterialTheme.typography.headlineMedium)
+            val t = textos()
+            Text(t.titulo, style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Ingresá el código que te pasamos por WhatsApp.",
+                t.subtitulo,
                 modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
             )
             OutlinedTextField(
                 value = codigo,
-                onValueChange = { codigo = it.uppercase() },
-                label = { Text("Código — ej: PV-7K9Q-3M8X") },
+                onValueChange = { codigo = it.filter { c -> c.isDigit() }.take(8) },
+                label = { Text(t.etiqueta) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth()
             )
             error?.let {
@@ -144,8 +210,9 @@ fun ActivationGate(content: @Composable () -> Unit) {
                     }
                 },
                 enabled = codigo.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FE0)),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
-            ) { Text("Ingresar") }
+            ) { Text(textos().boton) }
         }
     }
 }
