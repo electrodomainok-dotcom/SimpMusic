@@ -15,8 +15,8 @@ package com.maxrave.simpmusic.activacion
 // primer plano. Si el código vence o se da de baja desde el
 // panel, la app se bloquea sola en menos de un minuto.
 // ============================================================
-
 import android.content.Context
+import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -156,6 +156,22 @@ private fun esRechazo(resultado: String): Boolean =
     resultado == "vencido" || resultado == "desactivado" ||
         resultado == "otro_dispositivo" || resultado == "no_existe"
 
+private const val SERVICIO_MUSICA = "com.maxrave.media3.service.SimpleMediaService"
+
+/**
+Corta la música por completo al dar de baja: frena el servicio de
+reproducción (y con él desaparece la notificación con el botón Play). */
+private fun cortarReproduccion(context: Context) {
+    try {
+        val frenado = context.stopService(Intent().setClassName(context, SERVICIO_MUSICA))
+        if (!frenado) {
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }
+    } catch (e: Exception) {
+        android.os.Process.killProcess(android.os.Process.myPid())
+    }
+}
+
 /**
  * Envolvé la pantalla principal de la app con este componente:
  *
@@ -181,10 +197,12 @@ fun ActivationGate(content: @Composable () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
 
     fun revocar(resultado: String) {
+        val estabaAutorizado = autorizado
         prefs.edit().remove(KEY_CODIGO).apply()
         error = mensajePara(resultado)
         autorizado = false
         cargando = false
+        if (estabaAutorizado) cortarReproduccion(context)
     }
 
     suspend fun revalidarGuardado(): Boolean {
