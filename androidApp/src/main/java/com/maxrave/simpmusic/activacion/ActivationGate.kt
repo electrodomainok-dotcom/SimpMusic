@@ -24,12 +24,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,13 +42,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.Dispatchers
@@ -249,29 +257,63 @@ fun ActivationGate(content: @Composable () -> Unit) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+        val fondoVybra = Brush.verticalGradient(
+        listOf(Color(0xFF0A0618), Color(0xFF2E0A52), Color(0xFF0A0618))
+    )
+
     when {
         autorizado -> content()
         cargando -> Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            verticalArrangement = Arrangement.Center
-        ) { CircularProgressIndicator() }
+            modifier = Modifier
+                .fillMaxSize()
+                .background(fondoVybra)
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                "VYBRA",
+                color = Color.White,
+                fontSize = 44.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 4.sp
+            )
+            CircularProgressIndicator(
+                color = Color(0xFF7B1FE0),
+                modifier = Modifier.padding(top = 28.dp)
+            )
+        }
 
         else -> Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF0A0618), Color(0xFF2E0A52), Color(0xFF0A0618))
-                    )
-                )
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center
+                .background(fondoVybra)
+                .padding(28.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val t = textos()
-            Text(t.titulo, style = MaterialTheme.typography.headlineMedium)
+            Text(
+                "VYBRA",
+                color = Color.White,
+                fontSize = 44.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 4.sp,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                "Tu música. Sin límites.",
+                color = Color(0xFFB79CFF),
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp)
+            )
             Text(
                 t.subtitulo,
-                modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
+                color = Color(0xFFE6DCFF),
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 22.dp, bottom = 24.dp)
             )
             OutlinedTextField(
                 value = codigo,
@@ -279,13 +321,32 @@ fun ActivationGate(content: @Composable () -> Unit) {
                 label = { Text(t.etiqueta) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                textStyle = TextStyle(
+                    fontSize = 24.sp,
+                    letterSpacing = 6.sp,
+                    textAlign = TextAlign.Center
+                ),
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFF7B1FE0),
+                    unfocusedBorderColor = Color(0xFF7B1FE0),
+                    focusedContainerColor = Color(0xFF241243),
+                    unfocusedContainerColor = Color(0xFF241243),
+                    cursorColor = Color(0xFFB79CFF),
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White,
+                    focusedLabelColor = Color(0xFFB79CFF),
+                    unfocusedLabelColor = Color(0xFF9687BE)
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
             error?.let {
                 Text(
                     it,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 12.dp)
+                    color = Color(0xFFFFB3B3),
+                    fontSize = 15.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 14.dp)
                 )
             }
             Button(
@@ -303,10 +364,17 @@ fun ActivationGate(content: @Composable () -> Unit) {
                         }
                     }
                 },
-                enabled = codigo.isNotBlank(),
+                enabled = codigo.length == 8,
+                shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FE0)),
-                modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
-            ) { Text(textos().boton) }
+                modifier = Modifier.fillMaxWidth().padding(top = 20.dp).height(54.dp)
+            ) {
+                Text(
+                    textos().boton.uppercase(),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
