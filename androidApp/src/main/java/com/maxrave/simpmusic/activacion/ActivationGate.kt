@@ -82,8 +82,8 @@ private suspend fun validarCodigo(context: Context, codigo: String): String =
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
-                connectTimeout = 10_000
-                readTimeout = 10_000
+                connectTimeout = 6_000
+                readTimeout = 6_000
                 setRequestProperty("Content-Type", "application/json")
                 setRequestProperty("apikey", SUPABASE_ANON_KEY)
                 setRequestProperty("Authorization", "Bearer $SUPABASE_ANON_KEY")
@@ -201,6 +201,8 @@ fun ActivationGate(content: @Composable () -> Unit) {
 
     var autorizado by remember { mutableStateOf(false) }
     var cargando by remember { mutableStateOf(true) }
+    var validando by remember { mutableStateOf(false) }
+    var accesoAutorizado by remember { mutableStateOf(false) }
     var codigo by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -262,6 +264,31 @@ fun ActivationGate(content: @Composable () -> Unit) {
     )
 
     when {
+        accesoAutorizado -> Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(fondoVybra)
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("✅", fontSize = 64.sp, textAlign = TextAlign.Center)
+            Text(
+                "Acceso Autorizado",
+                color = Color.White,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+            Text(
+                "Bienvenido a VYBRA",
+                color = Color(0xFFB79CFF),
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
         autorizado -> content()
         cargando -> Column(
             modifier = Modifier
@@ -351,29 +378,40 @@ fun ActivationGate(content: @Composable () -> Unit) {
             }
             Button(
                 onClick = {
-                    cargando = true
+                    validando = true
                     error = null
                     scope.launch {
                         val r = validarCodigo(context, codigo.trim())
-                        cargando = false
+                        validando = false
                         if (r == "ok") {
                             prefs.edit().putString(KEY_CODIGO, codigo.trim()).apply()
+                            accesoAutorizado = true
+                            delay(900)
+                            accesoAutorizado = false
                             autorizado = true
                         } else {
                             error = mensajePara(r)
                         }
                     }
                 },
-                enabled = codigo.length == 8,
+                enabled = codigo.length == 8 && !validando,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FE0)),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp).height(54.dp)
             ) {
-                Text(
-                    textos().boton.uppercase(),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                if (validando) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.height(22.dp).padding(end = 10.dp)
+                    )
+                    Text("Validando…", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    Text(
+                        textos().boton.uppercase(),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }

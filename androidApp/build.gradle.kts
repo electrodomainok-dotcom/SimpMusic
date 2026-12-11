@@ -103,7 +103,15 @@ android {
             }
         }
         debug {
-            isMinifyEnabled = false
+            // Vybra: build optimizado (R8 + shrink) para que la app
+            // arranque y responda más rápido; misma firma debug y
+            // mismo paquete, instala encima sin perder datos.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
         }
