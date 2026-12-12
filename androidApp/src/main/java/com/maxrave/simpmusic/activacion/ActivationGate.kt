@@ -74,6 +74,20 @@ private const val REVALIDAR_CADA_MS = 60_000L
 private fun deviceId(context: Context): String =
     Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "sin-id"
 
+
+/** Nombre legible del equipo para el panel: marca, modelo y Android. */
+private fun deviceNombre(): String {
+    val marca = android.os.Build.MANUFACTURER?.trim().orEmpty()
+    val modelo = android.os.Build.MODEL?.trim().orEmpty()
+    val base = when {
+        modelo.isEmpty() -> marca
+        marca.isEmpty() || modelo.startsWith(marca, ignoreCase = true) -> modelo
+        else -> "$marca $modelo"
+    }.replaceFirstChar { it.uppercase() }
+    val android = android.os.Build.VERSION.RELEASE?.trim().orEmpty()
+    return if (android.isEmpty()) base else "$base · Android $android"
+}
+
 /** Devuelve: ok | no_existe | vencido | desactivado | otro_dispositivo | sin_conexion */
 private suspend fun validarCodigo(context: Context, codigo: String): String =
     withContext(Dispatchers.IO) {
@@ -91,6 +105,7 @@ private suspend fun validarCodigo(context: Context, codigo: String): String =
             val body = JSONObject()
                 .put("p_codigo", codigo)
                 .put("p_device", deviceId(context))
+                .put("p_nombre", deviceNombre())
                 .toString()
             conn.outputStream.use { it.write(body.toByteArray()) }
             if (conn.responseCode !in 200..299) return@withContext "sin_conexion"
