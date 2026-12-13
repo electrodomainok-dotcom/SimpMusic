@@ -47,6 +47,7 @@ import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.extension.titleMarquee
 import com.maxrave.simpmusic.extension.ultraThinBarStyle
+import com.maxrave.simpmusic.ui.navigation.destination.home.ApoyoDestination
 import com.maxrave.simpmusic.ui.component.RippleIconButton
 import com.maxrave.simpmusic.ui.icon.ArrowBackIosNew
 import com.maxrave.simpmusic.ui.icon.SimpIcons
@@ -108,14 +109,14 @@ fun CreditScreen(
             fontSize = 13.sp,
         )
 
-        // Developer - clickable, opens dev blog
+        // Autor - abre el Instagram de Mathias
         Text(
-            text = stringResource(Res.string.maxrave_dev),
+            text = "Mathibostero",
             style = typo().bodyMedium,
             textDecoration = TextDecoration.Underline,
             modifier =
                 Modifier.clickable {
-                    openUrl("https://maxrave.dev")
+                    openUrl("https://www.instagram.com/mathibostero")
                 },
         )
 
@@ -123,7 +124,10 @@ fun CreditScreen(
 
         // App description
         Text(
-            text = stringResource(Res.string.credit_app),
+            text =
+                "Hola, soy Mathias, un desarrollador de aplicaciones móviles de 30 años, " +
+                    "especialista en programación, desarrollador de Android.\n\n" +
+                    "Si te gusta lo que hago, te agradecería tu apoyo 🙌",
             style = typo().bodyMedium,
             modifier =
                 Modifier
@@ -135,24 +139,10 @@ fun CreditScreen(
         Spacer(modifier = Modifier.height(10.dp))
 
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-            // Website button
+            // Apoyame button
             TextButton(
                 onClick = {
-                    openUrl("https://simpmusic.org")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Text(text = stringResource(Res.string.website))
-            }
-
-            // Developer blog button
-            TextButton(
-                onClick = {
-                    openUrl("https://www.simpmusic.org/blogs")
+                    navController.navigate(ApoyoDestination)
                 },
                 modifier =
                     Modifier
@@ -161,18 +151,18 @@ fun CreditScreen(
                         .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
             ) {
                 Column {
-                    Text(text = stringResource(Res.string.developer_blog))
+                    Text(text = "Apoyame")
                     Text(
-                        text = stringResource(Res.string.developer_blog_tagline),
+                        text = "Si te gusta mi trabajo, invitame un café",
                         style = typo().bodySmall,
                     )
                 }
             }
 
-            // GitHub button
+            // Instagram button
             TextButton(
                 onClick = {
-                    openUrl("https://github.com/maxrave-dev/SimpMusic")
+                    openUrl("https://www.instagram.com/mathibostero")
                 },
                 modifier =
                     Modifier
@@ -180,35 +170,7 @@ fun CreditScreen(
                         .padding(horizontal = 25.dp)
                         .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
             ) {
-                Text(text = stringResource(Res.string.github))
-            }
-
-            // Issue tracker button
-            TextButton(
-                onClick = {
-                    openUrl("https://github.com/maxrave-dev/SimpMusic/issues")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Text(text = stringResource(Res.string.issue_tracker))
-            }
-
-            // Buy me a coffee button
-            TextButton(
-                onClick = {
-                    openUrl("https://github.com/sponsors/maxrave-dev")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Text(text = stringResource(Res.string.buy_me_a_coffee))
+                Text(text = "Instagram · @mathibostero")
             }
         }
 
