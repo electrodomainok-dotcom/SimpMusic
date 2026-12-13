@@ -433,12 +433,13 @@ fun AppNavigationRail(
     NavigationRail(containerColor = Color.Transparent) {
         Spacer(Modifier.height(16.dp))
         Image(
-            painter = painterResource(Res.drawable.circle_app_icon),
+            painter = painterResource(Res.drawable.vybra_logo),
             contentDescription = null,
             modifier =
                 Modifier
                     .padding(horizontal = 16.dp)
-                    .size(48.dp),
+                    .width(64.dp)
+                    .height(42.dp),
         )
         Spacer(Modifier.weight(1f))
         bottomNavScreens.forEach { screen ->

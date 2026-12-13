@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -84,12 +84,12 @@ fun CreditScreen(
 
         // App icon
         Image(
-            painter = painterResource(Res.drawable.app_icon),
-            contentDescription = "App Icon",
+            painter = painterResource(Res.drawable.vybra_logo),
+            contentDescription = "VYBRA",
             modifier =
                 Modifier
-                    .size(150.dp)
-                    .clip(CircleShape),
+                    .width(210.dp)
+                    .height(140.dp),
         )
 
         Spacer(modifier = Modifier.height(30.dp))
