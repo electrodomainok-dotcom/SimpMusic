@@ -267,7 +267,7 @@ fun HomeSectionHeader(
             AnimatedVisibility(visible = (data.subtitle != null && data.subtitle != "")) {
                 Text(
                     text = data.subtitle ?: "",
-                    style = typo().bodySmall,
+                    style = typo().bodyMedium,
                 )
             }
             Text(

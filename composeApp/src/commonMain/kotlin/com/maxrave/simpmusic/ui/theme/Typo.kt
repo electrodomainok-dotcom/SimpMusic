@@ -17,18 +17,26 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
 import simpmusic.composeapp.generated.resources.Res
-import simpmusic.composeapp.generated.resources.poppins_medium
+import simpmusic.composeapp.generated.resources.nunito_variable
 
-/** The app's text font: the device's own with "Use system font" on ([LocalSystemFont]), Poppins otherwise. */
+/** The app's text font: the device's own with "Use system font" on ([LocalSystemFont]), Nunito otherwise. */
 @Composable
-fun fontFamily(): FontFamily = if (LocalSystemFont.current) FontFamily.Default else poppinsFontFamily()
+fun fontFamily(): FontFamily = if (LocalSystemFont.current) FontFamily.Default else vybraFontFamily()
 
-/** Poppins whatever the setting says, for designs drawn in it, such as the listening receipt. */
+/** Nunito (variable, incluida en la app): sans redondeada y legible para títulos y listas. */
 @Composable
-fun poppinsFontFamily(): FontFamily =
+fun vybraFontFamily(): FontFamily =
     FontFamily(
-        Font(Res.font.poppins_medium, FontWeight.Normal, FontStyle.Normal),
+        Font(Res.font.nunito_variable, FontWeight.Normal, FontStyle.Normal),
+        Font(Res.font.nunito_variable, FontWeight.Medium, FontStyle.Normal),
+        Font(Res.font.nunito_variable, FontWeight.SemiBold, FontStyle.Normal),
+        Font(Res.font.nunito_variable, FontWeight.Bold, FontStyle.Normal),
+        Font(Res.font.nunito_variable, FontWeight.ExtraBold, FontStyle.Normal),
     )
+
+/** Compatibilidad con diseños que pedían la familia anterior; ahora usan Nunito. */
+@Composable
+fun poppinsFontFamily(): FontFamily = vybraFontFamily()
 
 /**
  * When true, [typo] keeps the original always-light text colors (pure white titles, #A8A8A8 body)
@@ -84,8 +92,8 @@ fun typo(
                 ),
             titleLarge =
                 TextStyle(
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.ExtraBold,
                     fontFamily = fontFamily,
                     color = titleColor,
                     textDirection = textDirection,
@@ -129,10 +137,10 @@ fun typo(
                 ),
             headlineMedium =
                 TextStyle(
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold,
                     fontFamily = fontFamily,
-                    color = bodyColor,
+                    color = titleColor,
                     textDirection = textDirection,
                     textAlign = textAlign,
                 ),

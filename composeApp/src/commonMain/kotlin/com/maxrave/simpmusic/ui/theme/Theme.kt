@@ -56,8 +56,8 @@ private val LightAppColors =
 
 val LocalAppColors = staticCompositionLocalOf { DarkAppColors }
 
-/** The one corner every rounded artwork takes — covers, thumbnails, sleeves — as Spotify's 4dp. */
-val ArtworkShape = RoundedCornerShape(4.dp)
+/** The one corner every rounded artwork takes — covers, thumbnails, sleeves. */
+val ArtworkShape = RoundedCornerShape(12.dp)
 
 /** True in dark theme. Provided by [AppTheme] so platform glass (blur/tint) can adapt reliably. */
 val LocalIsDarkTheme = staticCompositionLocalOf { true }
@@ -149,6 +149,28 @@ private fun ColorScheme.withNeutralLightSurfaces(): ColorScheme =
         inverseOnSurface = Color(0xFFF1F1F1),
     )
 
+/** Vybra dark: fondo casi negro neutro con contenedores apenas elevados; el violeta queda en acentos. */
+private fun ColorScheme.withNearBlackDarkSurfaces(): ColorScheme =
+    copy(
+        background = Color(0xFF050505),
+        onBackground = Color(0xFFF5F5F5),
+        surface = Color(0xFF050505),
+        onSurface = Color(0xFFF5F5F5),
+        surfaceVariant = Color(0xFF1C1C1E),
+        onSurfaceVariant = Color(0xFFB8B8BE),
+        surfaceBright = Color(0xFF242428),
+        surfaceDim = Color(0xFF050505),
+        surfaceContainerLowest = Color(0xFF000000),
+        surfaceContainerLow = Color(0xFF0D0D0F),
+        surfaceContainer = Color(0xFF141416),
+        surfaceContainerHigh = Color(0xFF1D1D20),
+        surfaceContainerHighest = Color(0xFF27272B),
+        outline = Color(0xFF5A5A61),
+        outlineVariant = Color(0xFF34343A),
+        inverseSurface = Color(0xFFF5F5F5),
+        inverseOnSurface = Color(0xFF141416),
+    )
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun AppTheme(
@@ -188,7 +210,7 @@ fun AppTheme(
                 // AMOLED theme: MaterialKolor pins background/surface to #000 and onBackground/onSurface to #FFF.
                 isAmoled = isAmoled,
                 style = PaletteStyle.TonalSpot,
-                modifyColorScheme = { cs -> if (isDark) cs else cs.withNeutralLightSurfaces() },
+                modifyColorScheme = { cs -> if (isDark && !isAmoled) cs.withNearBlackDarkSurfaces() else if (isDark) cs else cs.withNeutralLightSurfaces() },
             )
     // Immersive screens stay dark even at light theme (see [ForceDarkContent]). Resolve their scheme
     // once here instead of letting every such subtree build a palette of its own.
@@ -200,6 +222,7 @@ fun AppTheme(
                 seedColor = seedColor,
                 isDark = true,
                 style = PaletteStyle.TonalSpot,
+                modifyColorScheme = { cs -> cs.withNearBlackDarkSurfaces() },
             )
         }
     SystemBarAppearanceEffect(isDark)

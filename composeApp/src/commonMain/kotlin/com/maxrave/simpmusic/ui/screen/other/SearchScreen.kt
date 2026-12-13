@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -436,7 +437,21 @@ fun SearchScreen(
                         state = suggestionsState,
                         contentPadding = PaddingValues(top = searchBarHeight, bottom = 10.dp),
                     ) {
-                        items(searchScreenState.suggestYTItems) { item ->
+                        itemsIndexed(
+                            searchScreenState.suggestYTItems,
+                            key = { index, item ->
+                                val id = when (item) {
+                                    is SongsResult -> "song-" + item.videoId
+                                    is VideosResult -> "video-" + item.videoId
+                                    is ArtistsResult -> "artist-" + item.browseId
+                                    is AlbumsResult -> "album-" + item.browseId
+                                    is PlaylistsResult -> "playlist-" + item.browseId
+                                    else -> "item"
+                                }
+                                "$id-$index"
+                            },
+                            contentType = { _, item -> item::class },
+                        ) { _, item ->
                             SuggestItemRow(
                                 searchResult = item,
                                 onItemClick = { item ->
@@ -480,7 +495,7 @@ fun SearchScreen(
                                 },
                             )
                         }
-                        items(searchScreenState.suggestQueries) { suggestion ->
+                        itemsIndexed(searchScreenState.suggestQueries, key = { index, q -> "query-$q-$index" }, contentType = { _, _ -> "query" }) { _, suggestion ->
                             Row(
                                 modifier =
                                     Modifier
@@ -574,7 +589,7 @@ fun SearchScreen(
                                     }
                                 }
                             }
-                            items(searchHistory) { historyItem ->
+                            itemsIndexed(searchHistory, key = { index, q -> "history-$q-$index" }, contentType = { _, _ -> "history" }) { _, historyItem ->
                                 Row(
                                     modifier =
                                         Modifier
@@ -830,7 +845,21 @@ fun SearchScreen(
                                                             ),
                                                         state = resultsState,
                                                     ) {
-                                                        items(currentResults) { result ->
+                                                        itemsIndexed(
+                                                            currentResults,
+                                                            key = { index, result ->
+                                                                val id = when (result) {
+                                                                    is SongsResult -> "song-" + result.videoId
+                                                                    is VideosResult -> "video-" + result.videoId
+                                                                    is ArtistsResult -> "artist-" + result.browseId
+                                                                    is AlbumsResult -> "album-" + result.browseId
+                                                                    is PlaylistsResult -> "playlist-" + result.browseId
+                                                                    else -> "item"
+                                                                }
+                                                                "$id-$index"
+                                                            },
+                                                            contentType = { _, result -> result::class },
+                                                        ) { _, result ->
                                                             when (result) {
                                                                 is SongsResult -> {
                                                                     SongFullWidthItems(

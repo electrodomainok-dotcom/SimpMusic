@@ -30,4 +30,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-con-codigo-debug
-          path: androidApp/build/outputs/apk/debug/*.apk
+          path: |
+            androidApp/build/outputs/apk/debug/*.apk
+            androidApp/build/outputs/mapping/debug/mapping.txt

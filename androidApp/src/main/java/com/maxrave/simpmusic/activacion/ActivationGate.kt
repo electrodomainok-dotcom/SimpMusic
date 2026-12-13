@@ -19,6 +19,9 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Column
@@ -74,7 +77,6 @@ private const val REVALIDAR_CADA_MS = 60_000L
 private fun deviceId(context: Context): String =
     Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "sin-id"
 
-
 /** Nombre legible del equipo para el panel: marca, modelo y Android. */
 private fun deviceNombre(): String {
     val marca = android.os.Build.MANUFACTURER?.trim().orEmpty()
@@ -96,8 +98,8 @@ private suspend fun validarCodigo(context: Context, codigo: String): String =
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
-                connectTimeout = 10_000
-                readTimeout = 10_000
+                connectTimeout = 6_000
+                readTimeout = 6_000
                 setRequestProperty("Content-Type", "application/json")
                 setRequestProperty("apikey", SUPABASE_ANON_KEY)
                 setRequestProperty("Authorization", "Bearer $SUPABASE_ANON_KEY")
@@ -130,35 +132,35 @@ private data class Textos(
 
 private fun textos(): Textos = when (java.util.Locale.getDefault().language) {
     "en" -> Textos(
-        titulo = "Activate your account",
-        subtitulo = "Enter the code we sent you on WhatsApp.",
+        titulo = "VYBRA Music access",
+        subtitulo = "Enter your 8-digit access code to continue.",
         etiqueta = "8-digit code",
         boton = "Enter",
         noExiste = "That code does not exist. Check that you typed it correctly.",
-        vencido = "Your code has expired. Message us on WhatsApp to renew it.",
-        desactivado = "This code is deactivated. Message us on WhatsApp.",
+        vencido = "Your access code has expired. Contact your provider to renew it.",
+        desactivado = "This access code is deactivated. Contact your provider.",
         otroDispositivo = "This code is already used on another phone.",
         sinConexion = "Could not validate. Check your connection and try again.",
     )
     "pt" -> Textos(
-        titulo = "Ative sua conta",
-        subtitulo = "Digite o código que enviamos pelo WhatsApp.",
+        titulo = "Acesso VYBRA Music",
+        subtitulo = "Digite seu código de acesso de 8 dígitos para continuar.",
         etiqueta = "Código de 8 dígitos",
         boton = "Entrar",
         noExiste = "Esse código não existe. Verifique se digitou corretamente.",
-        vencido = "Seu código venceu. Chame a gente no WhatsApp para renovar.",
-        desactivado = "Este código está desativado. Chame a gente no WhatsApp.",
+        vencido = "Seu código de acesso venceu. Fale com seu provedor para renovar.",
+        desactivado = "Este código de acesso está desativado. Fale com seu provedor.",
         otroDispositivo = "Este código já é usado em outro celular.",
         sinConexion = "Não foi possível validar. Verifique sua conexão e tente de novo.",
     )
     else -> Textos(
-        titulo = "Activá tu cuenta",
-        subtitulo = "Ingresá el código que te pasamos por WhatsApp.",
+        titulo = "Acceso VYBRA Music",
+        subtitulo = "Ingresá tu código de acceso de 8 dígitos para continuar.",
         etiqueta = "Código de 8 dígitos",
         boton = "Ingresar",
         noExiste = "Ese código no existe. Revisá que esté bien escrito.",
-        vencido = "Tu código venció. Escribinos por WhatsApp para renovarlo.",
-        desactivado = "Este código está desactivado. Escribinos por WhatsApp.",
+        vencido = "Tu código de acceso venció. Contactá a tu proveedor para renovarlo.",
+        desactivado = "Este código de acceso está desactivado. Contactá a tu proveedor.",
         otroDispositivo = "Este código ya se usa en otro celular.",
         sinConexion = "No se pudo validar. Revisá tu conexión e intentá de nuevo.",
     )
@@ -216,6 +218,8 @@ fun ActivationGate(content: @Composable () -> Unit) {
 
     var autorizado by remember { mutableStateOf(false) }
     var cargando by remember { mutableStateOf(true) }
+    var validando by remember { mutableStateOf(false) }
+    var accesoAutorizado by remember { mutableStateOf(false) }
     var codigo by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -277,6 +281,24 @@ fun ActivationGate(content: @Composable () -> Unit) {
     )
 
     when {
+        accesoAutorizado -> Column(
+            modifier = Modifier.fillMaxSize().background(fondoVybra).padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(Color(0xFF1B0B38), RoundedCornerShape(999.dp))
+                    .border(1.dp, Color(0xFF7B1FE0), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 22.dp, vertical = 12.dp)
+            ) {
+                Text("✓", color = Color(0xFFB79CFF), fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("Acceso autorizado", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 20.dp))
+            Text("Bienvenido a VYBRA Music", color = Color(0xFFB79CFF), fontSize = 16.sp,
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+        }
         autorizado -> content()
         cargando -> Column(
             modifier = Modifier
@@ -293,8 +315,10 @@ fun ActivationGate(content: @Composable () -> Unit) {
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp
             )
+            Text("MUSIC", color = Color(0xFFB79CFF), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 6.sp, modifier = Modifier.padding(top = 4.dp))
             CircularProgressIndicator(
-                color = Color(0xFF7B1FE0),
+                color = Color(0xFF9D2CFF),
                 modifier = Modifier.padding(top = 28.dp)
             )
         }
@@ -315,6 +339,23 @@ fun ActivationGate(content: @Composable () -> Unit) {
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 4.sp,
                 textAlign = TextAlign.Center
+            )
+            Text(
+                "MUSIC",
+                color = Color(0xFFB79CFF),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 6.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Text(
+                t.titulo,
+                color = Color.White,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 28.dp)
             )
             Text(
                 "Tu música. Sin límites.",
@@ -366,30 +407,41 @@ fun ActivationGate(content: @Composable () -> Unit) {
             }
             Button(
                 onClick = {
-                    cargando = true
+                    validando = true
                     error = null
                     scope.launch {
                         val r = validarCodigo(context, codigo.trim())
-                        cargando = false
+                        validando = false
                         if (r == "ok") {
                             prefs.edit().putString(KEY_CODIGO, codigo.trim()).apply()
+                            accesoAutorizado = true
+                            delay(900)
+                            accesoAutorizado = false
                             autorizado = true
                         } else {
                             error = mensajePara(r)
                         }
                     }
                 },
-                enabled = codigo.length == 8,
+                enabled = codigo.length == 8 && !validando,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FE0)),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp).height(54.dp)
             ) {
-                Text(
-                    textos().boton.uppercase(),
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                if (validando) {
+                    CircularProgressIndicator(color = Color.White, modifier = Modifier.height(22.dp).padding(end = 10.dp))
+                    Text("Validando…", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    Text(textos().boton.uppercase(), fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
             }
+            Text(
+                "Acceso seguro · VYBRA",
+                color = Color(0xFF9687BE),
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 18.dp)
+            )
         }
     }
 }
