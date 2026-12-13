@@ -50,21 +50,20 @@ import simpmusic.composeapp.generated.resources.mathibostero
 /**
  * Links de suscripción mensual de Mercado Pago de Mathias.
  *
- * TODO: completar cada constante con el link de suscripción que cree
- * Mathias en su cuenta de Mercado Pago. Mientras estén vacías, los
- * botones de cada nivel abren su Instagram.
+ * Cada constante es el link de suscripción de su nivel; si alguna
+ * quedara vacía, el botón de ese nivel abre su Instagram.
  */
 object ApoyoLinks {
     const val INSTAGRAM = "https://www.instagram.com/mathibostero"
 
     // Suscripción mensual $5.000 — Plataforma de streaming a elección
-    const val LINK_MERCADO_PAGO_5000 = ""
+    const val LINK_MERCADO_PAGO_5000 = "https://mpago.la/2LEDE65"
 
     // Suscripción mensual $10.000 — Grupo de WhatsApp
-    const val LINK_MERCADO_PAGO_10000 = ""
+    const val LINK_MERCADO_PAGO_10000 = "https://mpago.la/1GZKQyf"
 
     // Suscripción mensual $25.000 — Curso de programación Python + grupo de WhatsApp
-    const val LINK_MERCADO_PAGO_25000 = ""
+    const val LINK_MERCADO_PAGO_25000 = "https://mpago.la/292XYhH"
 }
 
 private data class NivelApoyo(
