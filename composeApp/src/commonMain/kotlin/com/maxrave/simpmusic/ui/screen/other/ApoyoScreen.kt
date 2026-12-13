@@ -57,13 +57,13 @@ import simpmusic.composeapp.generated.resources.mathibostero
 object ApoyoLinks {
     const val INSTAGRAM = "https://www.instagram.com/mathibostero"
 
-    // Suscripción mensual $5.000 — Ayudame con algo
+    // Suscripción mensual $5.000 — Plataforma de streaming a elección
     const val LINK_MERCADO_PAGO_5000 = ""
 
-    // Suscripción mensual $10.000 — Grupo de chat privado
+    // Suscripción mensual $10.000 — Grupo de WhatsApp
     const val LINK_MERCADO_PAGO_10000 = ""
 
-    // Suscripción mensual $25.000 — Grupo de chat privado + cursos
+    // Suscripción mensual $25.000 — Curso de programación Python + grupo de WhatsApp
     const val LINK_MERCADO_PAGO_25000 = ""
 }
 
@@ -86,22 +86,23 @@ fun ApoyoScreen(
         listOf(
             NivelApoyo(
                 precio = "$5.000/mes",
-                titulo = "Ayudame con algo",
-                descripcion = "Tu apoyo me ayuda a seguir creando y mejorando mis aplicaciones.",
+                titulo = "Plataforma de streaming a elección",
+                descripcion = "Suscripción mensual.",
                 link = ApoyoLinks.LINK_MERCADO_PAGO_5000,
             ),
             NivelApoyo(
                 precio = "$10.000/mes",
-                titulo = "Grupo de chat privado",
-                descripcion = "Acceso a grupo de chat privado, donde podrás hacer preguntas.",
+                titulo = "Grupo de WhatsApp",
+                descripcion =
+                    "Acceso a grupo de WhatsApp, donde comparto suscripciones y pueden hacer preguntas.",
                 link = ApoyoLinks.LINK_MERCADO_PAGO_10000,
             ),
             NivelApoyo(
                 precio = "$25.000/mes",
-                titulo = "Grupo privado + cursos",
+                titulo = "Curso de programación Python",
                 descripcion =
-                    "Acceso a grupo de chat privado, donde podrás hacer preguntas.\n" +
-                        "Acceso a cursos de programación.",
+                    "Curso de programación Python + acceso a grupo de WhatsApp, " +
+                        "donde comparto suscripciones y pueden hacer preguntas.",
                 link = ApoyoLinks.LINK_MERCADO_PAGO_25000,
             ),
         )
