@@ -56,14 +56,14 @@ import simpmusic.composeapp.generated.resources.mathibostero
 object ApoyoLinks {
     const val INSTAGRAM = "https://www.instagram.com/mathibostero"
 
-    // Suscripción mensual $5.000 — Plataforma de streaming a elección
-    const val LINK_MERCADO_PAGO_5000 = "https://mpago.la/2LEDE65"
+    // Suscripción mensual $3.000 — Para seguir mejorando mis aplicaciones
+    const val LINK_MERCADO_PAGO_3000 = "https://mpago.la/2LEDE65"
 
-    // Suscripción mensual $10.000 — Grupo de WhatsApp
-    const val LINK_MERCADO_PAGO_10000 = "https://mpago.la/1GZKQyf"
+    // Suscripción mensual $6.000 — Plataforma de streaming a elección
+    const val LINK_MERCADO_PAGO_6000 = "https://mpago.la/1GZKQyf"
 
-    // Suscripción mensual $25.000 — Curso de programación Python + grupo de WhatsApp
-    const val LINK_MERCADO_PAGO_25000 = "https://mpago.la/292XYhH"
+    // Suscripción mensual $19.000 — Grupo de WhatsApp + suscripciones de regalo + beneficios
+    const val LINK_MERCADO_PAGO_19000 = "https://mpago.la/292XYhH"
 }
 
 private data class NivelApoyo(
@@ -84,25 +84,23 @@ fun ApoyoScreen(
     val niveles =
         listOf(
             NivelApoyo(
-                precio = "$5.000/mes",
+                precio = "$3.000/mes",
+                titulo = "Para seguir mejorando mis aplicaciones",
+                descripcion = "Suscripción mensual.",
+                link = ApoyoLinks.LINK_MERCADO_PAGO_3000,
+            ),
+            NivelApoyo(
+                precio = "$6.000/mes",
                 titulo = "Plataforma de streaming a elección",
                 descripcion = "Suscripción mensual.",
-                link = ApoyoLinks.LINK_MERCADO_PAGO_5000,
+                link = ApoyoLinks.LINK_MERCADO_PAGO_6000,
             ),
             NivelApoyo(
-                precio = "$10.000/mes",
-                titulo = "Grupo de WhatsApp",
+                precio = "$19.000/mes",
+                titulo = "Acceso al grupo de WhatsApp",
                 descripcion =
-                    "Acceso a grupo de WhatsApp, donde comparto suscripciones y pueden hacer preguntas.",
-                link = ApoyoLinks.LINK_MERCADO_PAGO_10000,
-            ),
-            NivelApoyo(
-                precio = "$25.000/mes",
-                titulo = "Curso de programación Python",
-                descripcion =
-                    "Curso de programación Python + acceso a grupo de WhatsApp, " +
-                        "donde comparto suscripciones y pueden hacer preguntas.",
-                link = ApoyoLinks.LINK_MERCADO_PAGO_25000,
+                    "Donde regalo suscripciones a los miembros + beneficios.",
+                link = ApoyoLinks.LINK_MERCADO_PAGO_19000,
             ),
         )
     Column(
