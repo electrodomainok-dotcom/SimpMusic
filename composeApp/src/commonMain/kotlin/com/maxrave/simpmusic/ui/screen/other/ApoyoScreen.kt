@@ -59,8 +59,6 @@ object ApoyoLinks {
     // Suscripción mensual $3.000 — Para seguir mejorando mis aplicaciones
     const val LINK_MERCADO_PAGO_3000 = "https://mpago.la/2LEDE65"
 
-    // Suscripción mensual $6.000 — Plataforma de streaming a elección
-    const val LINK_MERCADO_PAGO_6000 = "https://mpago.la/1GZKQyf"
 
     // Suscripción mensual $19.000 — Grupo de WhatsApp + suscripciones de regalo + beneficios
     const val LINK_MERCADO_PAGO_19000 = "https://mpago.la/292XYhH"
@@ -88,12 +86,6 @@ fun ApoyoScreen(
                 titulo = "Para seguir mejorando mis aplicaciones",
                 descripcion = "Suscripción mensual.",
                 link = ApoyoLinks.LINK_MERCADO_PAGO_3000,
-            ),
-            NivelApoyo(
-                precio = "$6.000/mes",
-                titulo = "Plataforma de streaming a elección",
-                descripcion = "Suscripción mensual.",
-                link = ApoyoLinks.LINK_MERCADO_PAGO_6000,
             ),
             NivelApoyo(
                 precio = "$19.000/mes",
