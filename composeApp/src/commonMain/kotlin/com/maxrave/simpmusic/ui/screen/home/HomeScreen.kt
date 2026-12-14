@@ -144,6 +144,7 @@ import com.maxrave.simpmusic.ui.component.NowPlayingBottomSheet
 import com.maxrave.simpmusic.ui.component.OfflineErrorState
 import com.maxrave.simpmusic.ui.component.QuickPicksItem
 import com.maxrave.simpmusic.ui.component.SectionHeaderButton
+import com.maxrave.simpmusic.ui.component.VybraVencimientoPastilla
 import com.maxrave.simpmusic.ui.component.homeCardAspectRatio
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
 import com.maxrave.simpmusic.ui.icon.Notifications
@@ -543,6 +544,9 @@ fun HomeScreen(
                                                 with(LocalDensity.current) { topAppBarHeightPx.toDp() } + 8.dp,
                                             ),
                                         )
+                                        // Cartelito de vencimiento: en el flujo, centrado,
+                                        // no tapa nada y si esta oculto no ocupa espacio.
+                                        VybraVencimientoPastilla()
                                     }
                                     // Android drops the 8dp over each section's title: the list's own 8dp
                                     // spacing already separates it from the shelf above.

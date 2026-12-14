@@ -63,7 +63,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.maxrave.simpmusic.ui.component.VybraVencimiento
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -119,6 +121,33 @@ private suspend fun validarCodigo(context: Context, codigo: String): String =
             respuesta.trim('"') // la función devuelve un texto JSON: "ok"
         } catch (e: Exception) {
             "sin_conexion"
+        }
+    }
+
+/** Dias y horas que le quedan al codigo (RPC estado_codigo_app); null si no se sabe. */
+private suspend fun obtenerDiasRestantes(codigo: String): Pair<Int, Int>? =
+    withContext(Dispatchers.IO) {
+        try {
+            val url = URL("$SUPABASE_URL/rest/v1/rpc/estado_codigo_app")
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("apikey", SUPABASE_ANON_KEY)
+                setRequestProperty("Authorization", "Bearer $SUPABASE_ANON_KEY")
+            }
+            val body = JSONObject().put("p_codigo", codigo).toString()
+            conn.outputStream.use { it.write(body.toByteArray()) }
+            if (conn.responseCode !in 200..299) return@withContext null
+            val json = JSONObject(conn.inputStream.bufferedReader().readText())
+            if (!json.has("dias_restantes") || json.isNull("dias_restantes")) {
+                return@withContext null
+            }
+            json.optInt("dias_restantes") to json.optInt("horas_restantes")
+        } catch (e: Exception) {
+            null
         }
     }
 
@@ -226,8 +255,28 @@ fun ActivationGate(content: @Composable () -> Unit) {
     var accesoAutorizado by remember { mutableStateOf(false) }
     var codigo by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    var vencimientoJob by remember { mutableStateOf<Job?>(null) }
+
+    // Cartelito de vencimiento: se actualiza sin bloquear la autorizacion.
+    // Sin dato o con error queda oculto y la app sigue igual.
+    fun actualizarVencimiento(codigoVigente: String) {
+        vencimientoJob?.cancel()
+        vencimientoJob = scope.launch {
+            val datos = obtenerDiasRestantes(codigoVigente)
+            // Si el codigo se revoco o cambio mientras consultabamos, no tocar.
+            if (prefs.getString(KEY_CODIGO, null) == codigoVigente) {
+                if (datos == null) {
+                    VybraVencimiento.limpiar()
+                } else {
+                    VybraVencimiento.actualizar(datos.first, datos.second)
+                }
+            }
+        }
+    }
 
     fun revocar(resultado: String) {
+        vencimientoJob?.cancel()
+        VybraVencimiento.limpiar()
         val estabaAutorizado = autorizado
         prefs.edit().remove(KEY_CODIGO).apply()
         error = mensajePara(resultado)
@@ -241,6 +290,7 @@ fun ActivationGate(content: @Composable () -> Unit) {
         if (guardado.isNullOrBlank()) return false
         val resultado = validarCodigo(context, guardado)
         return if (resultado == "ok" || resultado == "sin_conexion") {
+            actualizarVencimiento(guardado)
             true
         } else {
             revocar(resultado)
@@ -434,6 +484,7 @@ fun ActivationGate(content: @Composable () -> Unit) {
                             delay(900)
                             accesoAutorizado = false
                             autorizado = true
+                            actualizarVencimiento(codigo.trim())
                         } else {
                             error = mensajePara(r)
                         }
