@@ -9,6 +9,7 @@ on:
       - 'androidApp/**'
       - 'composeApp/**'
       - '.github/workflows/build-vybra-go.yml'
+      - 'scripts/vybra-strip-apoyo.py'
 
 jobs:
   build-go:
