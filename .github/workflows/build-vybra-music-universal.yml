@@ -1,0 +1,79 @@
+name: Build Vybra Music universal (release arm64+v7a+x86_64)
+
+# Variante UNIVERSAL de la Vybra Music optimizada: mismo codigo, paquete,
+# version y cambios; solo incluye tambien las librerias nativas armeabi-v7a
+# (celulares viejos de 32 bits) y x86_64, como traia el build original.
+# El parche de splits se aplica solo en este workflow, en tiempo de
+# compilacion: el repo sigue compilando la optimizada solo-arm64 por defecto.
+# Solo se dispara a mano o al tocar este archivo; nada se publica en vivo.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/build-vybra-music-universal.yml'
+
+jobs:
+  build-music-universal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: 'recursive'
+      - name: set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "microsoft"
+          cache: 'gradle'
+      - name: Vybra Go como paquete oficial (control)
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt')
+          s = p.read_text()
+          if 'com.vybra.go' not in s:
+              s = s.replace('"com.spotify.music",', '"com.spotify.music",\n            "com.vybra.go",')
+              p.write_text(s)
+          print('com.vybra.go' in p.read_text())
+          PY
+      - name: Quitar res duplicados de Go main
+        run: rm -rf goAndroidApp/src/main/res
+      - name: Universal - splits con armeabi-v7a + arm64-v8a + x86_64
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('androidApp/build.gradle.kts')
+          s = p.read_text()
+          viejo_abis = 'val abis = arrayOf("arm64-v8a")'
+          nuevo_abis = 'val abis = arrayOf("armeabi-v7a", "arm64-v8a", "x86_64")'
+          assert viejo_abis in s, 'no se encontro la linea de abis'
+          s = s.replace(viejo_abis, nuevo_abis)
+          assert 'isUniversalApk = false' in s, 'no se encontro isUniversalApk'
+          s = s.replace('isUniversalApk = false', 'isUniversalApk = true')
+          p.write_text(s)
+          print(nuevo_abis in p.read_text(), 'isUniversalApk = true' in p.read_text())
+          PY
+      - name: Generate aboutLibraries.json
+        run: ./gradlew exportLibraryDefinitions
+      - name: Build Vybra Music release APK (universal)
+        run: ./gradlew androidApp:assembleRelease
+      - name: Listar APKs generadas
+        run: ls -la androidApp/build/outputs/apk/release/
+      - name: Quitar Apoyame para compilar Go (solo Music lo lleva)
+        run: python3 scripts/vybra-strip-apoyo.py
+      - name: Verificar que Vybra Go sigue compilando
+        run: ./gradlew goAndroidApp:assembleDebug
+      - name: Upload Vybra Music universal APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: vybra-music-universal-release
+          path: androidApp/build/outputs/apk/release/*.apk
+      - name: Upload Vybra Go APK (control)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vybra-go-debug-control-universal
+          path: goAndroidApp/build/outputs/apk/debug/*.apk
+
+# Rebuild universal v66: logo Inicio, mixes Latam, autor Mathias, foto Apoyame centrada
