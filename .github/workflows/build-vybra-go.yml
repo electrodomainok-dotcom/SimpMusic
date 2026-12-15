@@ -39,6 +39,11 @@ jobs:
           print('com.vybra.go' in p.read_text())
           PY
 
+      # Los iconos/nombre Go viven como overlay en src/release+debug/res;
+      # src/main/res quedó en el repo por una subida anterior y duplica recursos.
+      - name: Quitar res duplicados de main
+        run: rm -rf goAndroidApp/src/main/res
+
       - name: Generate aboutLibraries.json
         run: ./gradlew exportLibraryDefinitions
 
