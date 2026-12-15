@@ -79,10 +79,7 @@ android {
         }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        ndk {
-            // Vybra Music optimizada: solo arm64-v8a (celulares modernos), como Vybra Go.
-            abiFilters.add("arm64-v8a")
-        }
+        // Vybra Music optimizada: solo arm64-v8a via splits (abajo), como Vybra Go.
     }
 
     bundle {
