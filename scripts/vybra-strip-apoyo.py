@@ -19,3 +19,7 @@ for rel in [
  "composeApp/src/commonMain/composeResources/drawable/mathibostero.jpg",
 ]:
     (root/rel).unlink(missing_ok=True); print("rm", rel)
+# Recursos Compose ya generados en el build de Music: sin esto la foto
+# de Mathias queda cacheada en la APK de Go aunque se borre la fuente.
+for gen in root.glob("**/build/**/mathibostero.jpg"):
+    gen.unlink(); print("rm generado", gen.relative_to(root))
