@@ -95,7 +95,7 @@ android {
             // compiles it whichever directory set it reads.
             java.srcDirs(File(androidAppDir, "src/main/java"))
             kotlin.srcDirs(File(androidAppDir, "src/main/java"))
-            res.srcDirs(File(rootProject.file("goAndroidApp"), "src/main/res"), File(androidAppDir, "src/main/res"))
+            res.srcDirs(File(androidAppDir, "src/main/res")) // iconos/nombre Go en src/release+debug/res (overlay)
         }
     }
 
