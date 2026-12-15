@@ -110,6 +110,7 @@ import com.maxrave.domain.utils.toTrack
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
 import com.maxrave.simpmusic.extension.getStringBlocking
+import com.maxrave.simpmusic.expect.vybraEsGo
 import com.maxrave.simpmusic.extension.mouseDragScroll
 import com.maxrave.simpmusic.extension.titleMarquee
 import com.maxrave.simpmusic.getPlatform
@@ -130,7 +131,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.album
-import simpmusic.composeapp.generated.resources.app_name
 import simpmusic.composeapp.generated.resources.live_badge
 import simpmusic.composeapp.generated.resources.description
 import simpmusic.composeapp.generated.resources.more
@@ -807,7 +807,7 @@ fun HomeItemContentPlaylist(
                         }
 
                         is ChartItem -> {
-                            stringResource(Res.string.app_name)
+                            if (vybraEsGo()) "Vybra Go" else "Vybra Music"
                         }
 
                         is PlaylistsResult -> {

@@ -77,3 +77,5 @@ jobs:
           path: goAndroidApp/build/outputs/apk/debug/*.apk
 
 # Rebuild universal v66: logo Inicio, mixes Latam, autor Mathias, foto Apoyame centrada
+
+# v67 rebuild

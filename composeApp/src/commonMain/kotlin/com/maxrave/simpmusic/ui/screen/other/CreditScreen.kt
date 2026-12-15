@@ -223,7 +223,7 @@ fun CreditScreen(
                 .hazeBlur(HazeInput.Sources(hazeState), ultraThinBarStyle()),
         title = {
             Text(
-                text = stringResource(Res.string.app_name),
+                text = if (vybraEsGo()) "Vybra Go" else "Vybra Music",
                 style = typo().titleMedium,
                 maxLines = 1,
                 modifier =

@@ -236,7 +236,6 @@ import simpmusic.composeapp.generated.resources.ai_provider
 import simpmusic.composeapp.generated.resources.anonymous
 import simpmusic.composeapp.generated.resources.app_log
 import simpmusic.composeapp.generated.resources.app_log_description
-import simpmusic.composeapp.generated.resources.app_name
 import simpmusic.composeapp.generated.resources.developer_option
 import simpmusic.composeapp.generated.resources.audio
 import simpmusic.composeapp.generated.resources.audio_delay
@@ -541,7 +540,7 @@ fun SettingScreen(
         LocalDateTime.Format {
             byUnicodePattern("yyyyMMddHHmmss")
         }
-    val appName = stringResource(Res.string.app_name)
+    val appName = if (vybraEsGo()) "VybraGo" else "VybraMusic"
 
     val backupLauncher =
         fileSaverResult(
