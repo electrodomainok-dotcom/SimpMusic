@@ -164,34 +164,34 @@ private data class Textos(
 private fun textos(): Textos = when (java.util.Locale.getDefault().language) {
     "en" -> Textos(
         titulo = "Activate your account",
-        subtitulo = "Enter the code we sent you on WhatsApp.",
+        subtitulo = "Enter your 8-digit access code.",
         etiqueta = "8-digit code",
         boton = "Enter",
         noExiste = "That code does not exist. Check that you typed it correctly.",
-        vencido = "Your code has expired. Message us on WhatsApp to renew it.",
-        desactivado = "This code is deactivated. Message us on WhatsApp.",
+        vencido = "Your code has expired. Contact us to renew it.",
+        desactivado = "This code is deactivated. Contact us.",
         otroDispositivo = "This code is already used on another phone.",
         sinConexion = "Could not validate. Check your connection and try again.",
     )
     "pt" -> Textos(
         titulo = "Ative sua conta",
-        subtitulo = "Digite o código que enviamos pelo WhatsApp.",
+        subtitulo = "Digite seu código de acesso de 8 dígitos.",
         etiqueta = "Código de 8 dígitos",
         boton = "Entrar",
         noExiste = "Esse código não existe. Verifique se digitou corretamente.",
-        vencido = "Seu código venceu. Chame a gente no WhatsApp para renovar.",
-        desactivado = "Este código está desativado. Chame a gente no WhatsApp.",
+        vencido = "Seu código venceu. Fale com a gente para renovar.",
+        desactivado = "Este código está desativado. Fale com a gente.",
         otroDispositivo = "Este código já é usado em outro celular.",
         sinConexion = "Não foi possível validar. Verifique sua conexão e tente de novo.",
     )
     else -> Textos(
         titulo = "Activá tu cuenta",
-        subtitulo = "Ingresá el código que te pasamos por WhatsApp.",
+        subtitulo = "Ingresá tu código de acceso de 8 dígitos.",
         etiqueta = "Código de 8 dígitos",
         boton = "Ingresar",
         noExiste = "Ese código no existe. Revisá que esté bien escrito.",
-        vencido = "Tu código venció. Escribinos por WhatsApp para renovarlo.",
-        desactivado = "Este código está desactivado. Escribinos por WhatsApp.",
+        vencido = "Tu código venció. Contactanos para renovarlo.",
+        desactivado = "Este código está desactivado. Contactanos.",
         otroDispositivo = "Este código ya se usa en otro celular.",
         sinConexion = "No se pudo validar. Revisá tu conexión e intentá de nuevo.",
     )
@@ -257,7 +257,6 @@ fun ActivationGate(content: @Composable () -> Unit) {
     var horasRestantes by remember { mutableStateOf<Int?>(null) }
 
     suspend fun refrescarCartelito() {
-        if (!BuildConfig.VYBRA_ES_GO) return
         val guardado = prefs.getString(KEY_CODIGO, null) ?: return
         estadoCodigo(guardado)?.let { (dias, horas) ->
             diasRestantes = dias
@@ -359,7 +358,7 @@ fun ActivationGate(content: @Composable () -> Unit) {
         autorizado -> Box(modifier = Modifier.fillMaxSize()) {
             content()
             val dias = diasRestantes
-            if (BuildConfig.VYBRA_ES_GO && dias != null && dias in 0..3) {
+            if (dias != null && dias in 0..3) {
                 val ultimoDia = dias == 0
                 val texto = if (ultimoDia) {
                     val horas = horasRestantes ?: 0

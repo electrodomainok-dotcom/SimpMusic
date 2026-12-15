@@ -14,7 +14,7 @@ plugins {
 }
 
 android {
-    val abis = arrayOf("armeabi-v7a", "arm64-v8a", "x86_64")
+    val abis = arrayOf("arm64-v8a")
 
     namespace = "com.maxrave.simpmusic"
     compileSdk {
@@ -37,7 +37,7 @@ android {
         buildConfigField("boolean", "VYBRA_ES_GO", "false")
         buildConfigField("String", "VYBRA_RPC", "\"validar_codigo\"")
         buildConfigField("String", "VYBRA_P_APP", "\"\"")
-        buildConfigField("String", "VYBRA_NOMBRE", "\"VYBRA\"")
+        buildConfigField("String", "VYBRA_NOMBRE", "\"Vybra Music\"")
         buildConfigField("String", "VYBRA_TAGLINE", "\"Tu música. Sin límites.\"")
 
         multiDexEnabled = true
@@ -80,8 +80,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters.add("x86_64")
-            abiFilters.add("armeabi-v7a")
+            // Vybra Music optimizada: solo arm64-v8a (celulares modernos), como Vybra Go.
             abiFilters.add("arm64-v8a")
         }
     }
@@ -104,7 +103,7 @@ android {
                 abi {
                     isEnable = true
                     reset()
-                    isUniversalApk = true
+                    isUniversalApk = false
                     include(*abis)
                 }
             }

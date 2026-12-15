@@ -89,6 +89,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -120,6 +121,7 @@ import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.openUrl
+import com.maxrave.simpmusic.expect.vybraEsGo
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
@@ -453,6 +455,9 @@ fun HomeScreen(
         }
     }
     LaunchedEffect(openAppTime, shareLyricsPermissions) {
+        // VYBRA: sin carteles al entrar (review, blog, estrella GitHub, letras).
+        return@LaunchedEffect
+        @Suppress("UNREACHABLE_CODE")
         Logger.w("HomeScreen", "openAppTime: $openAppTime, shareLyricsPermissions: $shareLyricsPermissions")
         if (openAppTime >= 10 && openAppTime % 10 == 0 && openAppTime <= 50) {
             showReviewDialog = true
@@ -580,6 +585,9 @@ fun HomeScreen(
     // started at launch, however long that takes, so an update dialog comes first. Then it takes the
     // first banner this version has not shown yet.
     LaunchedEffect(Unit) {
+        // VYBRA: sin banner promocional al entrar.
+        return@LaunchedEffect
+        @Suppress("UNREACHABLE_CODE")
         if (promoLaunchDecided) return@LaunchedEffect
         // Marked at the start, not the end: leaving Home cancels this for good (by then the user is
         // busy elsewhere), and a value written while Home is being left would not be saved.
@@ -1098,6 +1106,13 @@ fun HomeScreen(
                         onSettings = { navController.navigate(SettingsDestination) },
                     )
                 }
+                Text(
+                    text = if (vybraEsGo()) "Vybra Go" else "Vybra Music",
+                    style = typo().titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+                )
                 Row(
                     modifier =
                         Modifier

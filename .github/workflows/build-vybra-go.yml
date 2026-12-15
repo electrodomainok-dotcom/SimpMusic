@@ -44,6 +44,9 @@ jobs:
       - name: Quitar res duplicados de main
         run: rm -rf goAndroidApp/src/main/res
 
+      - name: Quitar Apoyame (solo Vybra Music lo lleva)
+        run: python3 scripts/vybra-strip-apoyo.py
+
       - name: Generate aboutLibraries.json
         run: ./gradlew exportLibraryDefinitions
 

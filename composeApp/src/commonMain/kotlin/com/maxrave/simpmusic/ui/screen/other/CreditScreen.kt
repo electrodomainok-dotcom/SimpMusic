@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.maxrave.domain.extension.now
 import com.maxrave.simpmusic.expect.openUrl
+import com.maxrave.simpmusic.expect.vybraEsGo
+import com.maxrave.simpmusic.ui.navigation.destination.home.ApoyoDestination // VYBRA-APOYO-LINEA
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
 import com.maxrave.simpmusic.extension.titleMarquee
@@ -96,7 +98,7 @@ fun CreditScreen(
 
         // App name
         Text(
-            text = stringResource(Res.string.app_name),
+            text = if (vybraEsGo()) "Vybra Go" else "Vybra Music",
             style = typo().titleLarge,
             fontSize = 22.sp,
         )
@@ -108,107 +110,61 @@ fun CreditScreen(
             fontSize = 13.sp,
         )
 
-        // Developer - clickable, opens dev blog
+        // Autor: Mathias, abre su Instagram
         Text(
-            text = stringResource(Res.string.maxrave_dev),
+            text = "Mathias",
             style = typo().bodyMedium,
             textDecoration = TextDecoration.Underline,
             modifier =
                 Modifier.clickable {
-                    openUrl("https://maxrave.dev")
+                    openUrl("https://www.instagram.com/mathibostero")
                 },
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // App description
         Text(
-            text = stringResource(Res.string.credit_app),
+            text =
+                "Hola, soy Mathias, un desarrollador de aplicaciones móviles de 30 años, " +
+                    "especialista en programación, desarrollador de Android.\n\n" +
+                    "Si te gusta lo que hago, te agradecería tu apoyo 🙌",
             style = typo().bodyMedium,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 25.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 25.dp),
             textAlign = TextAlign.Start,
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-            // Website button
-            TextButton(
-                onClick = {
-                    openUrl("https://simpmusic.org")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Text(text = stringResource(Res.string.website))
-            }
-
-            // Developer blog button
-            TextButton(
-                onClick = {
-                    openUrl("https://www.simpmusic.org/blogs")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Column {
-                    Text(text = stringResource(Res.string.developer_blog))
-                    Text(
-                        text = stringResource(Res.string.developer_blog_tagline),
-                        style = typo().bodySmall,
-                    )
+            // VYBRA-APOYO-INICIO
+            if (!vybraEsGo()) {
+                TextButton(
+                    onClick = { navController.navigate(ApoyoDestination) },
+                    modifier =
+                        Modifier
+                            .align(Alignment.Start)
+                            .padding(horizontal = 25.dp)
+                            .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
+                ) {
+                    Column {
+                        Text(text = "Apoyame")
+                        Text(
+                            text = "Si te gusta mi trabajo, invitame un café",
+                            style = typo().bodySmall,
+                        )
+                    }
                 }
             }
-
-            // GitHub button
+            // VYBRA-APOYO-FIN
             TextButton(
-                onClick = {
-                    openUrl("https://github.com/maxrave-dev/SimpMusic")
-                },
+                onClick = { openUrl("https://www.instagram.com/mathibostero") },
                 modifier =
                     Modifier
                         .align(Alignment.Start)
                         .padding(horizontal = 25.dp)
                         .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
             ) {
-                Text(text = stringResource(Res.string.github))
-            }
-
-            // Issue tracker button
-            TextButton(
-                onClick = {
-                    openUrl("https://github.com/maxrave-dev/SimpMusic/issues")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Text(text = stringResource(Res.string.issue_tracker))
-            }
-
-            // Buy me a coffee button
-            TextButton(
-                onClick = {
-                    openUrl("https://github.com/sponsors/maxrave-dev")
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.Start)
-                        .padding(horizontal = 25.dp)
-                        .defaultMinSize(minHeight = 1.dp, minWidth = 1.dp),
-            ) {
-                Text(text = stringResource(Res.string.buy_me_a_coffee))
+                Text(text = "Instagram · @mathibostero")
             }
         }
 
