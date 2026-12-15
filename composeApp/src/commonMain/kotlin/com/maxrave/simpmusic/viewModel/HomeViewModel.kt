@@ -13,6 +13,7 @@ import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
 import com.maxrave.domain.repository.HomeRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.logger.Logger
+import com.maxrave.simpmusic.expect.vybraEsGo
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -94,6 +95,16 @@ class HomeViewModel(
         // VYBRA: sin cartel de cuenta de YouTube Music al entrar.
         homeJob = Job()
         viewModelScope.launch {
+            // VYBRA Music: mixes de America Latina (reggaeton/urbano latino
+            // entre lo mas escuchado). Una sola vez se siembra region AR,
+            // idioma es y chart AR; despues manda lo que elija el usuario
+            // en Ajustes. Sin esto, el default upstream es VN/en/chart global.
+            if (!vybraEsGo() && dataStoreManager.getString("vybra_latam_seed_v1").first() == null) {
+                dataStoreManager.setLocation("AR")
+                dataStoreManager.putString(SELECTED_LANGUAGE, "es-ES")
+                dataStoreManager.setChartKey("AR")
+                dataStoreManager.putString("vybra_latam_seed_v1", "1")
+            }
             regionCodeChart.value = dataStoreManager.chartKey.first()
             exploreChart(regionCodeChart.value ?: "ZZ")
             language = dataStoreManager.getString(SELECTED_LANGUAGE).first()

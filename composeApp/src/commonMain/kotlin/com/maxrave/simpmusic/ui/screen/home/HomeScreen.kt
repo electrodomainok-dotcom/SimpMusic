@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
@@ -210,6 +211,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import simpmusic.composeapp.generated.resources.vybra_music_logo
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.all
 import simpmusic.composeapp.generated.resources.cancel
@@ -1106,13 +1108,27 @@ fun HomeScreen(
                         onSettings = { navController.navigate(SettingsDestination) },
                     )
                 }
-                Text(
-                    text = if (vybraEsGo()) "Vybra Go" else "Vybra Music",
-                    style = typo().titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    maxLines = 1,
+                // VYBRA: en Music, el logo violeta de siempre junto al nombre,
+                // con el toque profesional de la version anterior. Go: solo texto.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(start = 16.dp, top = 8.dp),
-                )
+                ) {
+                    if (!vybraEsGo()) {
+                        Image(
+                            painter = painterResource(Res.drawable.vybra_music_logo),
+                            contentDescription = "Vybra Music",
+                            modifier = Modifier.height(40.dp),
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                    }
+                    Text(
+                        text = if (vybraEsGo()) "Vybra Go" else "Vybra Music",
+                        style = typo().titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                    )
+                }
                 Row(
                     modifier =
                         Modifier

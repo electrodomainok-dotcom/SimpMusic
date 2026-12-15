@@ -85,13 +85,18 @@ fun CreditScreen(
         Spacer(modifier = Modifier.height(30.dp))
 
         // App icon
+        // VYBRA: en Music, el logo violeta de siempre; en Go, su icono.
         Image(
-            painter = painterResource(Res.drawable.app_icon),
+            painter = painterResource(if (vybraEsGo()) Res.drawable.app_icon else Res.drawable.vybra_music_logo),
             contentDescription = "App Icon",
             modifier =
-                Modifier
-                    .size(150.dp)
-                    .clip(CircleShape),
+                if (vybraEsGo()) {
+                    Modifier
+                        .size(150.dp)
+                        .clip(CircleShape)
+                } else {
+                    Modifier.height(130.dp)
+                },
         )
 
         Spacer(modifier = Modifier.height(30.dp))
