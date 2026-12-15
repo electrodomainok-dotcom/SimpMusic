@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +26,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -111,11 +113,14 @@ fun ApoyoScreen(
         Image(
             painter = painterResource(Res.drawable.mathibostero),
             contentDescription = "Mathias",
+            // Foto vertical: encuadre alto y foco arriba para que la cara
+            // se vea completa y centrada (con Crop centrado se cortaba).
             contentScale = ContentScale.Crop,
+            alignment = BiasAlignment(0f, -0.65f),
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(300.dp)
+                    .aspectRatio(0.88f)
                     .clip(RoundedCornerShape(16.dp)),
         )
 
