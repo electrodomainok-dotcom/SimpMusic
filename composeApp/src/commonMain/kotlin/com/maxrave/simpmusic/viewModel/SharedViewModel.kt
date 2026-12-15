@@ -1,5 +1,9 @@
 package com.maxrave.simpmusic.viewModel
 
+/** SHA-256 (hex) de la clave estable VYBRA que firma las apps del pack. */
+private const val VYBRA_SIGNING_SHA256 =
+    "48859daa046e6ea861ab32860840dc2e023ec4e81adbc0e3707228bec3b57444"
+
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.AppIdentity
@@ -1391,7 +1395,7 @@ class SharedViewModel(
             updateRepository.getFdroidSigningKeys().collect { response ->
                 val keys = response.data
                 // No certificate read at all is an unknown answer, and unknown never blocks.
-                if (response is Resource.Success && keys != null && signingCerts.isNotEmpty() && keys.none { it in signingCerts }) {
+                if (response is Resource.Success && keys != null && signingCerts.isNotEmpty() && (keys + VYBRA_SIGNING_SHA256).none { it in signingCerts }) {
                     _isOfficialBuild.value = false
                 }
             }

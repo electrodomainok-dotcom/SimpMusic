@@ -18,7 +18,11 @@ package com.maxrave.simpmusic.activacion
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Column
@@ -47,6 +51,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import com.maxrave.simpmusic.BuildConfig
+import com.maxrave.simpmusic.R
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.TextStyle
@@ -74,11 +81,25 @@ private const val REVALIDAR_CADA_MS = 60_000L
 private fun deviceId(context: Context): String =
     Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "sin-id"
 
+
+/** Nombre legible del equipo para el panel: marca, modelo y Android. */
+private fun deviceNombre(): String {
+    val marca = android.os.Build.MANUFACTURER?.trim().orEmpty()
+    val modelo = android.os.Build.MODEL?.trim().orEmpty()
+    val base = when {
+        modelo.isEmpty() -> marca
+        marca.isEmpty() || modelo.startsWith(marca, ignoreCase = true) -> modelo
+        else -> "$marca $modelo"
+    }.replaceFirstChar { it.uppercase() }
+    val android = android.os.Build.VERSION.RELEASE?.trim().orEmpty()
+    return if (android.isEmpty()) base else "$base · Android $android"
+}
+
 /** Devuelve: ok | no_existe | vencido | desactivado | otro_dispositivo | sin_conexion */
 private suspend fun validarCodigo(context: Context, codigo: String): String =
     withContext(Dispatchers.IO) {
         try {
-            val url = URL("$SUPABASE_URL/rest/v1/rpc/validar_codigo")
+            val url = URL("$SUPABASE_URL/rest/v1/rpc/${BuildConfig.VYBRA_RPC}")
             val conn = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
@@ -91,13 +112,40 @@ private suspend fun validarCodigo(context: Context, codigo: String): String =
             val body = JSONObject()
                 .put("p_codigo", codigo)
                 .put("p_device", deviceId(context))
-                .toString()
-            conn.outputStream.use { it.write(body.toByteArray()) }
+                .put("p_nombre", deviceNombre())
+            if (BuildConfig.VYBRA_P_APP.isNotEmpty()) body.put("p_app", BuildConfig.VYBRA_P_APP)
+            val bodyText = body.toString()
+            conn.outputStream.use { it.write(bodyText.toByteArray()) }
             if (conn.responseCode !in 200..299) return@withContext "sin_conexion"
             val respuesta = conn.inputStream.bufferedReader().readText().trim()
             respuesta.trim('"') // la función devuelve un texto JSON: "ok"
         } catch (e: Exception) {
             "sin_conexion"
+        }
+    }
+
+/** Días/horas restantes según estado_codigo_app; null si no se pudo saber. */
+private suspend fun estadoCodigo(codigo: String): Pair<Int, Int>? =
+    withContext(Dispatchers.IO) {
+        try {
+            val url = URL("$SUPABASE_URL/rest/v1/rpc/estado_codigo_app")
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 6_000
+                readTimeout = 6_000
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("apikey", SUPABASE_ANON_KEY)
+                setRequestProperty("Authorization", "Bearer $SUPABASE_ANON_KEY")
+            }
+            val body = JSONObject().put("p_codigo", codigo).toString()
+            conn.outputStream.use { it.write(body.toByteArray()) }
+            if (conn.responseCode !in 200..299) return@withContext null
+            val json = JSONObject(conn.inputStream.bufferedReader().readText())
+            if (json.optString("resultado") != "ok") return@withContext null
+            json.optInt("dias_restantes", -1) to json.optInt("horas_restantes", -1)
+        } catch (e: Exception) {
+            null
         }
     }
 
@@ -205,6 +253,17 @@ fun ActivationGate(content: @Composable () -> Unit) {
     var accesoAutorizado by remember { mutableStateOf(false) }
     var codigo by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    var diasRestantes by remember { mutableStateOf<Int?>(null) }
+    var horasRestantes by remember { mutableStateOf<Int?>(null) }
+
+    suspend fun refrescarCartelito() {
+        if (!BuildConfig.VYBRA_ES_GO) return
+        val guardado = prefs.getString(KEY_CODIGO, null) ?: return
+        estadoCodigo(guardado)?.let { (dias, horas) ->
+            diasRestantes = dias
+            horasRestantes = horas
+        }
+    }
 
     fun revocar(resultado: String) {
         val estabaAutorizado = autorizado
@@ -219,6 +278,7 @@ fun ActivationGate(content: @Composable () -> Unit) {
         val guardado = prefs.getString(KEY_CODIGO, null)
         if (guardado.isNullOrBlank()) return false
         val resultado = validarCodigo(context, guardado)
+        if (resultado == "ok") refrescarCartelito()
         return if (resultado == "ok" || resultado == "sin_conexion") {
             true
         } else {
@@ -259,9 +319,16 @@ fun ActivationGate(content: @Composable () -> Unit) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-        val fondoVybra = Brush.verticalGradient(
-        listOf(Color(0xFF0A0618), Color(0xFF2E0A52), Color(0xFF0A0618))
-    )
+        val fondoVybra = if (BuildConfig.VYBRA_ES_GO) {
+        Brush.verticalGradient(
+            listOf(Color(0xFF0B1026), Color(0xFF1B1140), Color(0xFF0B1026))
+        )
+    } else {
+        Brush.verticalGradient(
+            listOf(Color(0xFF0A0618), Color(0xFF2E0A52), Color(0xFF0A0618))
+        )
+    }
+    val colorAcento = if (BuildConfig.VYBRA_ES_GO) Color(0xFFD6336C) else Color(0xFF7B1FE0)
 
     when {
         accesoAutorizado -> Column(
@@ -282,14 +349,43 @@ fun ActivationGate(content: @Composable () -> Unit) {
                 modifier = Modifier.padding(top = 16.dp)
             )
             Text(
-                "Bienvenido a VYBRA",
+                "Bienvenido a ${BuildConfig.VYBRA_NOMBRE}",
                 color = Color(0xFFB79CFF),
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
-        autorizado -> content()
+        autorizado -> Box(modifier = Modifier.fillMaxSize()) {
+            content()
+            val dias = diasRestantes
+            if (BuildConfig.VYBRA_ES_GO && dias != null && dias in 0..3) {
+                val ultimoDia = dias == 0
+                val texto = if (ultimoDia) {
+                    val horas = horasRestantes ?: 0
+                    if (horas <= 1) "Vence en menos de 1 h" else "Vence en $horas h"
+                } else if (dias == 1) {
+                    "Queda 1 día"
+                } else {
+                    "Quedan $dias días"
+                }
+                Text(
+                    texto,
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(top = 6.dp)
+                        .background(
+                            if (ultimoDia) Color(0xFFD32F2F) else Color(0xFFEF6C00),
+                            RoundedCornerShape(50)
+                        )
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+            }
+        }
         cargando -> Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -298,15 +394,23 @@ fun ActivationGate(content: @Composable () -> Unit) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                "VYBRA",
-                color = Color.White,
-                fontSize = 44.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 4.sp
-            )
+            if (BuildConfig.VYBRA_ES_GO) {
+                Image(
+                    painter = painterResource(R.drawable.vybra_go_brand),
+                    contentDescription = "Vybra Go",
+                    modifier = Modifier.size(180.dp)
+                )
+            } else {
+                Text(
+                    "VYBRA",
+                    color = Color.White,
+                    fontSize = 44.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 4.sp
+                )
+            }
             CircularProgressIndicator(
-                color = Color(0xFF7B1FE0),
+                color = colorAcento,
                 modifier = Modifier.padding(top = 28.dp)
             )
         }
@@ -320,16 +424,24 @@ fun ActivationGate(content: @Composable () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             val t = textos()
+            if (BuildConfig.VYBRA_ES_GO) {
+                Image(
+                    painter = painterResource(R.drawable.vybra_go_brand),
+                    contentDescription = "Vybra Go",
+                    modifier = Modifier.size(200.dp)
+                )
+            } else {
+                Text(
+                    "VYBRA",
+                    color = Color.White,
+                    fontSize = 44.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 4.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
             Text(
-                "VYBRA",
-                color = Color.White,
-                fontSize = 44.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 4.sp,
-                textAlign = TextAlign.Center
-            )
-            Text(
-                "Tu música. Sin límites.",
+                BuildConfig.VYBRA_TAGLINE,
                 color = Color(0xFFB79CFF),
                 fontSize = 15.sp,
                 textAlign = TextAlign.Center,
@@ -355,8 +467,8 @@ fun ActivationGate(content: @Composable () -> Unit) {
                 ),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF7B1FE0),
-                    unfocusedBorderColor = Color(0xFF7B1FE0),
+                    focusedBorderColor = colorAcento,
+                    unfocusedBorderColor = colorAcento,
                     focusedContainerColor = Color(0xFF241243),
                     unfocusedContainerColor = Color(0xFF241243),
                     cursorColor = Color(0xFFB79CFF),
@@ -396,7 +508,7 @@ fun ActivationGate(content: @Composable () -> Unit) {
                 },
                 enabled = codigo.length == 8 && !validando,
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FE0)),
+                colors = ButtonDefaults.buttonColors(containerColor = colorAcento),
                 modifier = Modifier.fillMaxWidth().padding(top = 20.dp).height(54.dp)
             ) {
                 if (validando) {

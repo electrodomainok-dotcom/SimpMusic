@@ -271,7 +271,11 @@ class MainActivity : AppCompatActivity() {
         }
         viewModel.getLocation()
 
-        if (!BuildConfig.DEBUG) viewModel.checkOfficialBuild(packageName, signingCertSha256())
+        // Vybra Go es variante oficial VYBRA (com.vybra.go en Config.OFFICIAL_PACKAGE_NAMES
+        // del submódulo core); no aplicar el chequeo de build oficial de upstream.
+        if (!BuildConfig.DEBUG && !BuildConfig.VYBRA_ES_GO) {
+            viewModel.checkOfficialBuild(packageName, signingCertSha256())
+        }
         setContent {
             ActivationGate {
                 App(viewModel)

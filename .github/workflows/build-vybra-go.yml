@@ -1,0 +1,61 @@
+name: Build Vybra Go (release)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'goAndroidApp/**'
+      - 'androidApp/**'
+      - 'composeApp/**'
+      - '.github/workflows/build-vybra-go.yml'
+
+jobs:
+  build-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: 'recursive'
+
+      - name: set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: "microsoft"
+          cache: 'gradle'
+
+      # El submódulo core es upstream (maxrave-dev) y no acepta nuestro
+      # cambio: se agrega com.vybra.go a OFFICIAL_PACKAGE_NAMES en el build.
+      - name: Vybra Go como paquete oficial
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('core/common/src/commonMain/kotlin/com/maxrave/common/Config.kt')
+          s = p.read_text()
+          if 'com.vybra.go' not in s:
+              s = s.replace('"com.spotify.music",', '"com.spotify.music",\n            "com.vybra.go",')
+              p.write_text(s)
+          print('com.vybra.go' in p.read_text())
+          PY
+
+      - name: Generate aboutLibraries.json
+        run: ./gradlew exportLibraryDefinitions
+
+      - name: Build Vybra Go release APK
+        run: ./gradlew goAndroidApp:assembleRelease
+
+      - name: Verificar que Vybra Music sigue compilando
+        run: ./gradlew androidApp:assembleDebug
+
+      - name: Upload Vybra Go APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vybra-go-release
+          path: goAndroidApp/build/outputs/apk/release/*.apk
+
+      - name: Upload Vybra Music APK (control)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vybra-music-debug-control
+          path: androidApp/build/outputs/apk/debug/*.apk

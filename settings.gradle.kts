@@ -38,6 +38,7 @@ rootProject.name = "SimpMusic"
 include(
     ":androidApp",
     ":vivoAndroidApp",
+    ":goAndroidApp",
     ":composeApp",
     ":desktopApp",
     ":common",

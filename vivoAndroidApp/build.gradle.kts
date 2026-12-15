@@ -40,6 +40,13 @@ android {
             libs.versions.version.name
                 .get()
         vectorDrawables.useSupportLibrary = true
+        // VYBRA: identidad de la variante (ver ActivationGate.kt).
+        buildConfigField("boolean", "VYBRA_ES_GO", "false")
+        buildConfigField("String", "VYBRA_RPC", "\"validar_codigo\"")
+        buildConfigField("String", "VYBRA_P_APP", "\"\"")
+        buildConfigField("String", "VYBRA_NOMBRE", "\"VYBRA\"")
+        buildConfigField("String", "VYBRA_TAGLINE", "\"Tu música. Sin límites.\"")
+
         multiDexEnabled = true
 
         @Suppress("UnstableApiUsage")
