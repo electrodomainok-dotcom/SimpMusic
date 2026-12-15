@@ -1,9 +1,5 @@
 package com.maxrave.simpmusic.viewModel
 
-/** SHA-256 (hex) de la clave estable VYBRA que firma las apps del pack. */
-private const val VYBRA_SIGNING_SHA256 =
-    "48859daa046e6ea861ab32860840dc2e023ec4e81adbc0e3707228bec3b57444"
-
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.viewModelScope
 import com.maxrave.common.AppIdentity
@@ -139,6 +135,10 @@ import kotlin.time.Duration.Companion.days
 // DataStore key for the kotlin-footguns star prompt. Cleared on every version bump,
 // so the ask comes back after an update - same policy as OPEN_APP_TIME.
 const val FOOTGUNS_STAR_KEY = "footguns_starred"
+
+/** SHA-256 (hex) de la clave estable VYBRA que firma las apps del pack. */
+private const val VYBRA_SIGNING_SHA256 =
+    "48859daa046e6ea861ab32860840dc2e023ec4e81adbc0e3707228bec3b57444"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SharedViewModel(
