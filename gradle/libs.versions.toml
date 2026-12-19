@@ -1,7 +1,7 @@
 [versions]
 # App version
-version-name = "2.7.3"
-version-code = "67"
+version-name = "2.7.4"
+version-code = "68"
 
 android = "9.5.3"
 kotlin = "2.4.21"
@@ -61,10 +61,10 @@ sentry-android = "8.66.0"
 sentry-gradle-android = "6.27.0"
 sentry-jvm = "8.66.0"
 newpipe = "v0.26.1"
-brave-newpipe = "991b158fee"
+brave-newpipe = "405cae1209"
 # org.json ships with the Android SDK but is absent on JVM desktop; PipePipeExtractor references it.
 org-json = "20231013" # pin version
-pipepipe = "bba8d84453"
+pipepipe = "78e6f0d162"
 # QuickJS binding for KMP — runs YouTube's player JS to solve sig/n challenges locally.
 quickjs = "1.0.18"
 webkit = "1.18.0"
