@@ -59,22 +59,22 @@ jobs:
           import pathlib
           p = pathlib.Path('core/service/kotlinYtmusicScraper/src/androidMain/kotlin/com/maxrave/kotlinytmusicscraper/extractor/Extractor.android.kt')
           s = p.read_text()
-          viejo = """        // Tier 3 — a different extractor entirely.
-          return braveStreams(videoId)"""
-          nuevo = """        // Tier 3 — a different extractor entirely.
-          val brave = braveStreams(videoId)
-          if (brave.isNotEmpty()) return brave
-          // VYBRA v72: si los tres tiers fallan (sesion/visitorData marcado por YouTube),
-          // limpiar tokens y reintentar una vez con sesion fresca antes de rendirse.
-          Logger.w(TAG, "VYBRA v72: tiers agotados para $videoId, reintento con sesion fresca")
-          runCatching { ServiceList.YouTube.tokens = "" }
-          YoutubeApiDecoder.setLocalDecoder(faradayDecoder)
-          pipePipeStreams(videoId, LOCAL_TIER)?.let { return it }
-          YoutubeApiDecoder.setLocalDecoder(null)
-          pipePipeStreams(videoId, REMOTE_TIER)?.let { return it }
-          return braveStreams(videoId)"""
-          assert viejo in s, 'no se encontro tier3'
-          s = s.replace(viejo, nuevo, 1)
+          viejo = '        return braveStreams(videoId)'
+          d = chr(36)
+          lineas = [
+              '        val brave = braveStreams(videoId)',
+              '        if (brave.isNotEmpty()) return brave',
+              '        // VYBRA v72: tiers agotados, reintento con sesion fresca',
+              '        Logger.w(TAG, "VYBRA v72 tiers agotados ' + d + 'videoId sesion fresca")',
+              '        runCatching { ServiceList.YouTube.tokens = "" }',
+              '        YoutubeApiDecoder.setLocalDecoder(faradayDecoder)',
+              '        pipePipeStreams(videoId, LOCAL_TIER)?.let { return it }',
+              '        YoutubeApiDecoder.setLocalDecoder(null)',
+              '        pipePipeStreams(videoId, REMOTE_TIER)?.let { return it }',
+              '        return braveStreams(videoId)',
+          ]
+          assert s.count(viejo) == 1, s.count(viejo)
+          s = s.replace(viejo, chr(10).join(lineas), 1)
           p.write_text(s)
           print('resiliencia extractor OK')
           PYEOF
