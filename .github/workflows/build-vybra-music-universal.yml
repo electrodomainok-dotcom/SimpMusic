@@ -99,3 +99,5 @@ jobs:
 # v68 extractores actualizados (error no hay internet al reproducir)
 
 # v69 panel VYBRA: QuickJS 1.1.3 + reintento IO/timeout, nombre VYBRA
+
+# Rebuild universal v71: sin chequeo aplicacion no oficial
