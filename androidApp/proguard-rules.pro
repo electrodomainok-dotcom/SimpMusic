@@ -226,3 +226,4 @@
 -dontwarn io.sentry.okhttp.SentryOkHttpEventListener
 -dontwarn io.sentry.okhttp.SentryOkHttpInterceptor
 -dontwarn java.lang.management.ManagementFactory
+-dontwarn java.lang.management.**
