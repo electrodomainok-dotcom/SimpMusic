@@ -1054,8 +1054,6 @@
     <string name="library_sync_send_logins_paired">Pošalji na %1$s preko uparene veze</string>
     <string name="library_sync_logins_waiting">Čeka se da %1$s prihvati. Potvrdi na računalu.</string>
     <string name="library_sync_logins_declined">%1$s nije prihvatio prijave.</string>
-    <string name="modified_build_title">Neslužbena aplikacija</string>
-    <string name="modified_build_message">Koristiš neslužbenu kopiju SimpMusica koju je netko drugi izmijenio ili ponovno zapakirao. Ne može se koristiti. Preuzmi službenu verziju sa simpmusic.org.</string>
     <string name="taste_title">Kakav je tvoj glazbeni ukus?</string>
     <string name="taste_invite">Neka umjetna inteligencija pročita tvoje slušanje u zadnjih 12 mjeseci i kaže ti.</string>
     <string name="taste_loading_title">Čitam tvoj glazbeni ukus…</string>

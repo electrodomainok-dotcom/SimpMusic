@@ -1056,8 +1056,6 @@ SimpMusic תמיד בחינם וללא פרסומות \n\nנבנה ב-❤️ מ�
     <string name="library_sync_send_logins_paired">שלח אל %1$s דרך החיבור המשויך</string>
     <string name="library_sync_logins_waiting">ממתין לאישור של %1$s. אשר במחשב.</string>
     <string name="library_sync_logins_declined">%1$s לא אישר את החשבונות המחוברים.</string>
-    <string name="modified_build_title">אפליקציה לא רשמית</string>
-    <string name="modified_build_message">אתה משתמש בעותק לא רשמי של SimpMusic ששונה או נארז מחדש על ידי מישהו אחר. לא ניתן להשתמש בו. הורד את הגרסה הרשמית מהאתר simpmusic.org.</string>
     <string name="taste_title">מהו טעם המוזיקה שלך?</string>
     <string name="taste_invite">תן לבינה מלאכותית לקרוא את 12 החודשים האחרונים של ההאזנות שלך ולספר לך.</string>
     <string name="taste_loading_title">קורא את טעם המוזיקה שלך…</string>

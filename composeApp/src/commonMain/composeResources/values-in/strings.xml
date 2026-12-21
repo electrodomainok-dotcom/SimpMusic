@@ -1048,8 +1048,6 @@
     <string name="library_sync_send_logins_paired">Kirim ke %1$s lewat koneksi yang dipasangkan</string>
     <string name="library_sync_logins_waiting">Menunggu %1$s menerima. Konfirmasi di komputer.</string>
     <string name="library_sync_logins_declined">%1$s tidak menerima info masuk.</string>
-    <string name="modified_build_title">Aplikasi tidak resmi</string>
-    <string name="modified_build_message">Anda memakai salinan SimpMusic tidak resmi yang telah diubah atau dikemas ulang oleh orang lain. Salinan ini tidak dapat digunakan. Unduh versi resmi dari simpmusic.org.</string>
     <string name="taste_title">Bagaimana selera musik Anda?</string>
     <string name="taste_invite">Biarkan AI membaca riwayat mendengarkan Anda selama 12 bulan terakhir dan memberi tahu Anda.</string>
     <string name="taste_loading_title">Membaca selera musik Anda…</string>

@@ -1226,8 +1226,6 @@
     <string name="library_sync_send_logins_paired">Send to %1$s over the paired connection</string>
     <string name="library_sync_logins_waiting">Waiting for %1$s to accept. Confirm on the computer.</string>
     <string name="library_sync_logins_declined">%1$s didn't accept the sign-ins.</string>
-    <string name="modified_build_title">Unofficial app</string>
-    <string name="modified_build_message">You are using an unofficial copy of SimpMusic that was modified or repackaged by someone else. It cannot be used. Download the official version from simpmusic.org.</string>
     <string name="taste_title">What's your music taste?</string>
     <string name="taste_invite">Let AI read the last 12 months of your listening and tell you.</string>
     <string name="taste_loading_title">Reading your music taste…</string>

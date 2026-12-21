@@ -1062,8 +1062,6 @@
     <string name="library_sync_send_logins_paired">ارسال به %1$s از طریق اتصال جفت‌شده</string>
     <string name="library_sync_logins_waiting">در انتظار پذیرش %1$s. روی رایانه تأیید کنید.</string>
     <string name="library_sync_logins_declined">%1$s ورودها را نپذیرفت.</string>
-    <string name="modified_build_title">برنامهٔ غیررسمی</string>
-    <string name="modified_build_message">شما از نسخهٔ غیررسمی SimpMusic استفاده می‌کنید که شخص دیگری آن را تغییر داده یا دوباره بسته‌بندی کرده است. قابل استفاده نیست. نسخهٔ رسمی را از simpmusic.org دانلود کنید.</string>
     <string name="taste_title">سلیقهٔ موسیقی شما چیست؟</string>
     <string name="taste_invite">بگذارید هوش مصنوعی ۱۲ ماه گذشتهٔ شنیدن شما را بخواند و به شما بگوید.</string>
     <string name="taste_loading_title">در حال خواندن سلیقهٔ موسیقی شما…</string>

@@ -1048,8 +1048,6 @@
     <string name="library_sync_send_logins_paired">ペアリングされた接続経由で %1$s に送る</string>
     <string name="library_sync_logins_waiting">%1$s の承認を待っています。コンピューターで確認してください。</string>
     <string name="library_sync_logins_declined">%1$s がサインイン情報を受け付けませんでした。</string>
-    <string name="modified_build_title">非公式アプリ</string>
-    <string name="modified_build_message">あなたは、他の誰かによって修正または再パッケージ化されたSimpMusicの非公式コピーを使用しています。 使用できません。simpmusic.org から公式バージョンをダウンロードしてください。</string>
     <string name="taste_title">あなたの音楽の好みは？</string>
     <string name="taste_invite">AIに過去12か月間のあなたの聴き方を分析してもらいましょう。</string>
     <string name="taste_loading_title">あなたの音楽の好みを分析中…</string>

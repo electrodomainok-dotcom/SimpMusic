@@ -1077,8 +1077,6 @@
     <string name="library_sync_send_logins_paired">Gửi tới %1$s qua kết nối đã ghép đôi</string>
     <string name="library_sync_logins_waiting">Đang chờ %1$s chấp nhận. Hãy xác nhận trên máy tính.</string>
     <string name="library_sync_logins_declined">%1$s đã không chấp nhận thông tin đăng nhập.</string>
-    <string name="modified_build_title">Ứng dụng không chính thức</string>
-    <string name="modified_build_message">Bạn đang dùng một bản SimpMusic không chính thức do người khác chỉnh sửa hoặc đóng gói lại. Bản này không thể sử dụng. Hãy tải bản chính thức tại simpmusic.org.</string>
     <string name="taste_title">Gu nhạc của bạn là gì?</string>
     <string name="taste_invite">Để AI đọc 12 tháng nghe nhạc gần nhất của bạn và nói cho bạn biết.</string>
     <string name="taste_loading_title">Đang đọc gu nhạc của bạn…</string>

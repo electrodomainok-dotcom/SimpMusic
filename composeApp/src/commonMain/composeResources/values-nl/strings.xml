@@ -1051,8 +1051,6 @@
     <string name="library_sync_send_logins_paired">Naar %1$s sturen via de gekoppelde verbinding</string>
     <string name="library_sync_logins_waiting">Wachten tot %1$s accepteert. Bevestig op de computer.</string>
     <string name="library_sync_logins_declined">%1$s heeft de logins niet geaccepteerd.</string>
-    <string name="modified_build_title">Niet-officiële app</string>
-    <string name="modified_build_message">Je gebruikt een niet-officiële kopie van SimpMusic die door iemand anders is aangepast of opnieuw verpakt. Deze kan niet worden gebruikt. Download de officiële versie van simpmusic.org.</string>
     <string name="taste_title">Wat is je muzieksmaak?</string>
     <string name="taste_invite">Laat AI je luistergedrag van de afgelopen 12 maanden lezen en het je vertellen.</string>
     <string name="taste_loading_title">Je muzieksmaak lezen…</string>

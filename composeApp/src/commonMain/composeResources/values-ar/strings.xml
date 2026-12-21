@@ -1063,8 +1063,6 @@
     <string name="library_sync_send_logins_paired">الإرسال إلى %1$s عبر الاتصال المقترن</string>
     <string name="library_sync_logins_waiting">بانتظار قبول %1$s. أكّد على الكمبيوتر.</string>
     <string name="library_sync_logins_declined">لم يقبل %1$s عمليات تسجيل الدخول.</string>
-    <string name="modified_build_title">تطبيق غير رسمي</string>
-    <string name="modified_build_message">أنت تستخدم نسخة غير رسمية من SimpMusic عدّلها أو أعاد تجميعها شخص آخر. لا يمكن استخدامها. نزّل الإصدار الرسمي من simpmusic.org.</string>
     <string name="taste_title">ما ذوقك الموسيقي؟</string>
     <string name="taste_invite">دع الذكاء الاصطناعي يقرأ استماعك في آخر 12 شهرًا ويخبرك.</string>
     <string name="taste_loading_title">جارٍ قراءة ذوقك الموسيقي…</string>

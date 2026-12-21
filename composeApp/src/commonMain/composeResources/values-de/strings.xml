@@ -1051,8 +1051,6 @@
     <string name="library_sync_send_logins_paired">Über die bestehende Verbindung an %1$s senden</string>
     <string name="library_sync_logins_waiting">Warte darauf, dass %1$s akzeptiert. Bestätige am Computer.</string>
     <string name="library_sync_logins_declined">%1$s hat die Anmeldungen nicht akzeptiert.</string>
-    <string name="modified_build_title">Inoffizielle App</string>
-    <string name="modified_build_message">Du verwendest eine inoffizielle Kopie von SimpMusic die von jemand anderem modifiziert oder neu verpackt wurde. Es kann nicht benutzt werden. Laden Sie die offizielle Version von simpmusic.org herunter.</string>
     <string name="taste_title">Was ist dein Musikgeschmack?</string>
     <string name="taste_invite">Lass die KI deine Hörgewohnheiten der letzten 12 Monate analysieren und dir das Ergebnis mitteilen.</string>
     <string name="taste_loading_title">Deinen Musikgeschmack analysieren…</string>

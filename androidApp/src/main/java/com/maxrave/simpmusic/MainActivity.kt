@@ -278,7 +278,6 @@ class MainActivity : AppCompatActivity() {
         }
         viewModel.getLocation()
 
-        if (!BuildConfig.DEBUG && !BuildConfig.VYBRA_ES_GO) viewModel.checkOfficialBuild(packageName, signingCertSha256())
         setContent {
             ActivationGate {
                 App(viewModel)

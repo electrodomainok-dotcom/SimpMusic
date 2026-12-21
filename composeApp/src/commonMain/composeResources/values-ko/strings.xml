@@ -1047,8 +1047,6 @@
     <string name="library_sync_send_logins_paired">페어링된 연결로 %1$s에 보내기</string>
     <string name="library_sync_logins_waiting">%1$s의 수락을 기다리는 중입니다. 컴퓨터에서 확인하십시오.</string>
     <string name="library_sync_logins_declined">%1$s이(가) 로그인 정보를 수락하지 않았습니다.</string>
-    <string name="modified_build_title">비공식 앱</string>
-    <string name="modified_build_message">누군가 수정하거나 다시 패키징한 SimpMusic의 비공식 사본을 사용하고 있습니다. 이는 사용할 수 없습니다. simpmusic.org에서 공식 버전을 다운로드하세요.</string>
     <string name="taste_title">내 음악 취향은 무엇일까요?</string>
     <string name="taste_invite">AI가 최근 12개월의 재생 기록을 읽고 말해줘요.</string>
     <string name="taste_loading_title">음악 취향 읽는 중…</string>

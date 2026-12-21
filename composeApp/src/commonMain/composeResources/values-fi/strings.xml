@@ -1051,8 +1051,6 @@
     <string name="library_sync_send_logins_paired">Lähetä laitteelle %1$s yhdistetyn yhteyden kautta</string>
     <string name="library_sync_logins_waiting">Odotetaan, että %1$s hyväksyy. Vahvista tietokoneella.</string>
     <string name="library_sync_logins_declined">%1$s ei hyväksynyt kirjautumisia.</string>
-    <string name="modified_build_title">Epävirallinen sovellus</string>
-    <string name="modified_build_message">Käytät epävirallista SimpMusic-kopiota, jota joku muu on muokannut tai paketoinut uudelleen. Sitä ei voi käyttää. Lataa virallinen versio osoitteesta simpmusic.org.</string>
     <string name="taste_title">Millainen on musiikkimakusi?</string>
     <string name="taste_invite">Anna tekoälyn lukea viimeisen 12 kuukauden kuuntelusi ja kertoa sinulle.</string>
     <string name="taste_loading_title">Luetaan musiikkimakuasi…</string>

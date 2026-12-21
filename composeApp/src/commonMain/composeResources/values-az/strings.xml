@@ -1051,8 +1051,6 @@
     <string name="library_sync_send_logins_paired">Cütləşdirilmiş bağlantı ilə %1$s-ə göndər</string>
     <string name="library_sync_logins_waiting">%1$s-in qəbul etməsi gözlənilir. Kompüterdə təsdiqlə.</string>
     <string name="library_sync_logins_declined">%1$s girişləri qəbul etmədi.</string>
-    <string name="modified_build_title">Qeyri-rəsmi tətbiq</string>
-    <string name="modified_build_message">Başqası tərəfindən dəyişdirilmiş və ya yenidən paketlənmiş qeyri-rəsmi SimpMusic nüsxəsindən istifadə edirsən. Ondan istifadə etmək olmaz. Rəsmi versiyanı simpmusic.org-dan yüklə.</string>
     <string name="taste_title">Musiqi zövqün necədir?</string>
     <string name="taste_invite">Qoy süni intellekt son 12 ayda dinlədiklərini oxuyub sənə desin.</string>
     <string name="taste_loading_title">Musiqi zövqün oxunur…</string>

@@ -1051,8 +1051,6 @@
     <string name="library_sync_send_logins_paired">Eşlenmiş bağlantı üzerinden %1$s cihazına gönder</string>
     <string name="library_sync_logins_waiting">%1$s cihazının kabul etmesi bekleniyor. Bilgisayarda onaylayın.</string>
     <string name="library_sync_logins_declined">%1$s oturum açma bilgilerini kabul etmedi.</string>
-    <string name="modified_build_title">Resmi olmayan uygulama</string>
-    <string name="modified_build_message">Başka biri tarafından değiştirilmiş ya da yeniden paketlenmiş resmi olmayan bir SimpMusic kopyası kullanıyorsunuz. Bu kopya kullanılamaz. Resmi sürümü simpmusic.org'dan indirin.</string>
     <string name="taste_title">Senin müzik zevkin ne?</string>
     <string name="taste_invite">Yapay zekâ son 12 ayda dinlediklerinizi okuyup size anlatsın.</string>
     <string name="taste_loading_title">Müzik zevkin analiz ediliyor...</string>

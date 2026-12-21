@@ -1049,8 +1049,6 @@
     <string name="library_sync_send_logins_paired">通过已配对连接发送至 %1$s</string>
     <string name="library_sync_logins_waiting">正在等待 %1$s 接受。请在计算机上确认。</string>
     <string name="library_sync_logins_declined">%1$s 没有接受登录。</string>
-    <string name="modified_build_title">非官方应用</string>
-    <string name="modified_build_message">您正在使用由他人修改或重新包装的 SimpMusic的非正式副本。 无法使用。从simpmusic.org下载官方版本。</string>
     <string name="taste_title">分享你的音乐品味吧？</string>
     <string name="taste_invite">让AI 阅读你听歌的最后12个月并告诉你。</string>
     <string name="taste_loading_title">分享你的音乐品味……</string>

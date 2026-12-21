@@ -1048,8 +1048,6 @@
     <string name="library_sync_send_logins_paired">透過已配對的連線傳送到 %1$s</string>
     <string name="library_sync_logins_waiting">正在等待 %1$s 接受。請在電腦上確認。</string>
     <string name="library_sync_logins_declined">。</string>
-    <string name="modified_build_title">非官方應用程式</string>
-    <string name="modified_build_message">您使用的是非官方的SimpMusic版本，該版本經過他人修改或重新打包，無法使用。請從simpmusic.org下載官方版本。</string>
     <string name="taste_title">你的音樂品味為？</string>
     <string name="taste_invite">讓AI分析你近一年聆聽的曲子，然後告訴你。</string>
     <string name="taste_loading_title">正在分析你的音樂品味......</string>

@@ -1051,8 +1051,6 @@
     <string name="library_sync_send_logins_paired">Enviar para %1$s pela ligação emparelhada</string>
     <string name="library_sync_logins_waiting">À espera que %1$s aceite. Confirme no computador.</string>
     <string name="library_sync_logins_declined">%1$s não aceitou as sessões.</string>
-    <string name="modified_build_title">App não oficial</string>
-    <string name="modified_build_message">Está a usar uma cópia não oficial da SimpMusic que foi modificada ou reempacotada por outra pessoa. Não pode ser usada. Transfira a versão oficial em simpmusic.org.</string>
     <string name="taste_title">Qual é o seu gosto musical?</string>
     <string name="taste_invite">Deixe a IA ler os últimos 12 meses do que ouviu e dizer-lhe.</string>
     <string name="taste_loading_title">A ler o seu gosto musical…</string>

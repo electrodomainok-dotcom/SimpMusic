@@ -1051,8 +1051,6 @@
     <string name="library_sync_send_logins_paired">Изпрати към %1$s през сдвоената връзка</string>
     <string name="library_sync_logins_waiting">Изчакване %1$s да приеме. Потвърди на компютъра.</string>
     <string name="library_sync_logins_declined">%1$s не прие входовете.</string>
-    <string name="modified_build_title">Неофициално приложение</string>
-    <string name="modified_build_message">Използваш неофициално копие на SimpMusic, променено или препакетирано от някой друг. То не може да се използва. Изтегли официалната версия от simpmusic.org.</string>
     <string name="taste_title">Какъв е музикалният ти вкус?</string>
     <string name="taste_invite">Нека ИИ прочете слушането ти за последните 12 месеца и ти каже.</string>
     <string name="taste_loading_title">Разчитане на музикалния ти вкус…</string>

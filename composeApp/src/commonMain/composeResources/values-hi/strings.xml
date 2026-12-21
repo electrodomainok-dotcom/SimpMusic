@@ -1050,8 +1050,6 @@
     <string name="library_sync_send_logins_paired">पेयर किए गए कनेक्शन से %1$s पर भेजें</string>
     <string name="library_sync_logins_waiting">%1$s के स्वीकार करने का इंतज़ार। कंप्यूटर पर पुष्टि करें।</string>
     <string name="library_sync_logins_declined">%1$s ने साइन-इन स्वीकार नहीं किए।</string>
-    <string name="modified_build_title">अनौपचारिक ऐप</string>
-    <string name="modified_build_message">आप SimpMusic की एक अनौपचारिक कॉपी इस्तेमाल कर रहे हैं जिसे किसी और ने बदला या दोबारा पैक किया है। इसका इस्तेमाल नहीं किया जा सकता। आधिकारिक संस्करण simpmusic.org से डाउनलोड करें।</string>
     <string name="taste_title">आपका संगीत का स्वाद कैसा है?</string>
     <string name="taste_invite">AI को आपके पिछले 12 महीनों की सुनवाई पढ़कर बताने दें।</string>
     <string name="taste_loading_title">आपका संगीत स्वाद पढ़ा जा रहा है…</string>

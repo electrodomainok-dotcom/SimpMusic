@@ -1058,8 +1058,6 @@
     <string name="library_sync_send_logins_paired">Отправить на %1$s через сопряженное соединение</string>
     <string name="library_sync_logins_waiting">Ждем, пока %1$s примет данные. Подтвердите на компьютере.</string>
     <string name="library_sync_logins_declined">%1$s не принял данные для входа.</string>
-    <string name="modified_build_title">Неофициальное приложение</string>
-    <string name="modified_build_message">Вы используете неофициальную версию SimpMusic, которая была модифицирована или пересобрана посторонними людьми. Оно не может быть использовано. Загрузите официальную версию с simpmusic.org.</string>
     <string name="taste_title">Какой Ваш музыкальный вкус?</string>
     <string name="taste_invite">Позвольте ИИ посмотреть Вашу историю прослушивания за 12 месяцев и рассказать Вам.</string>
     <string name="taste_loading_title">Читаем историю прослушивания...</string>

@@ -1048,8 +1048,6 @@
     <string name="library_sync_send_logins_paired">ส่งไปยัง %1$s ผ่านการเชื่อมต่อที่จับคู่ไว้</string>
     <string name="library_sync_logins_waiting">กำลังรอให้ %1$s ยอมรับ ยืนยันบนคอมพิวเตอร์</string>
     <string name="library_sync_logins_declined">%1$s ไม่ยอมรับข้อมูลการลงชื่อเข้าใช้</string>
-    <string name="modified_build_title">แอปที่ไม่เป็นทางการ</string>
-    <string name="modified_build_message">คุณกำลังใช้ SimpMusic ฉบับที่ไม่เป็นทางการซึ่งถูกผู้อื่นแก้ไขหรือแพ็กใหม่ ไม่สามารถใช้งานได้ ดาวน์โหลดเวอร์ชันทางการจาก simpmusic.org</string>
     <string name="taste_title">รสนิยมดนตรีของคุณเป็นแบบไหน</string>
     <string name="taste_invite">ให้ AI อ่านการฟังของคุณในช่วง 12 เดือนที่ผ่านมาแล้วบอกคุณ</string>
     <string name="taste_loading_title">กำลังอ่านรสนิยมดนตรีของคุณ…</string>
