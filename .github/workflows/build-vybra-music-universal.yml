@@ -38,7 +38,7 @@ jobs:
               p.write_text(s)
           print('com.vybra.go' in p.read_text())
           PY
-      - name: VYBRA v70 core upstream 2.9 + cast/lastfm + reintento4 reproduccion IO/timeout
+      - name: VYBRA v70 core upstream 2.9 + cast/lastfm + reintento5 reproduccion IO/timeout
         run: |
           python3 - <<'PYEOF'
           import pathlib
