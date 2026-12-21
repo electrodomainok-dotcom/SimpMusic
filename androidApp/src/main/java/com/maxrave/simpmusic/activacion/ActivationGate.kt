@@ -358,6 +358,22 @@ fun ActivationGate(content: @Composable () -> Unit) {
         autorizado -> Box(modifier = Modifier.fillMaxSize()) {
             content()
             val dias = diasRestantes
+            val codigoGuardado = prefs.getString(KEY_CODIGO, null)
+            if (codigoGuardado != null && (dias == null || dias > 3)) {
+                // VYBRA v72: cartelito permanente con el código de acceso (como siempre).
+                Text(
+                    "📱 $codigoGuardado" + if (dias != null) " · $dias días" else "",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(top = 6.dp, end = 12.dp)
+                        .background(Color(0xFF2E0A52), RoundedCornerShape(50))
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+            }
             if (dias != null && dias in 0..3) {
                 val ultimoDia = dias == 0
                 val texto = if (ultimoDia) {

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -214,6 +215,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import simpmusic.composeapp.generated.resources.Res
+import simpmusic.composeapp.generated.resources.vybra_music_logo
 import simpmusic.composeapp.generated.resources.all
 import simpmusic.composeapp.generated.resources.cancel
 import simpmusic.composeapp.generated.resources.chart
@@ -468,7 +470,7 @@ fun HomeScreen(
         } else if (openAppTime == 5) {
             // Blog promo: one-shot after 5 app opens, bump key suffix to re-promote later
             if (sharedViewModel.getString(BLOG_PROMO_KEY) != "true") {
-                showBlogPromoDialog = true
+                showBlogPromoDialog = false // VYBRA: sin cartel blog
             }
         } else if (openAppTime % 10 == 6 &&
             openAppTime <= 46 &&
@@ -476,7 +478,7 @@ fun HomeScreen(
         ) {
             // kotlin-footguns star prompt: 6, 16, 26, 36, 46 - one open after each review milestone,
             // and clear of the share-lyrics (15, 45) and blog-promo (5) milestones
-            showFootgunsDialog = true
+            showFootgunsDialog = false // VYBRA: sin cartel footguns
         } else {
             showReviewDialog = false
             showFootgunsDialog = false
@@ -625,7 +627,7 @@ fun HomeScreen(
 
                 else -> {
                     Logger.i("Promo", "Picked ${banner.id}, waiting for its turn")
-                    promoBanner = banner
+                    promoBanner = null // VYBRA: sin banner promocional al entrar
                 }
             }
     
@@ -1110,6 +1112,24 @@ fun HomeScreen(
                 // strip, so at rest Create sits at the right edge, and a Mood that opens wide pushes it
                 // along instead of sliding under it. On Desktop and in landscape Create stays put at the
                 // right edge, like the avatar.
+                // VYBRA: logo y nombre de siempre arriba en Inicio (restaurado v72).
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+                ) {
+                    Image(
+                        painter = painterResource(Res.drawable.vybra_music_logo),
+                        contentDescription = "Vybra Music",
+                        modifier = Modifier.height(40.dp),
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Vybra Music",
+                        style = typo().titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                    )
+                }
                 val createPinned = getPlatform() == Platform.Desktop || getScreenSizeInfo().let { it.wDP >= it.hDP }
                 val chipHeadFade by animateFloatAsState(if (chipRowState.canScrollBackward) 1f else 0f)
                 val chipTailFade by animateFloatAsState(if (chipRowState.canScrollForward) 1f else 0f)

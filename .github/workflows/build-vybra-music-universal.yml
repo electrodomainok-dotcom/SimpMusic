@@ -53,6 +53,31 @@ jobs:
           p.write_text(s)
           print('retry IO/timeout OK')
           PYEOF
+      - name: VYBRA v72 resiliencia extractor sesion fresca
+        run: |
+          python3 - <<'PYEOF'
+          import pathlib
+          p = pathlib.Path('core/service/kotlinYtmusicScraper/src/androidMain/kotlin/com/maxrave/kotlinytmusicscraper/extractor/Extractor.android.kt')
+          s = p.read_text()
+          viejo = """        // Tier 3 — a different extractor entirely.
+          return braveStreams(videoId)"""
+          nuevo = """        // Tier 3 — a different extractor entirely.
+          val brave = braveStreams(videoId)
+          if (brave.isNotEmpty()) return brave
+          // VYBRA v72: si los tres tiers fallan (sesion/visitorData marcado por YouTube),
+          // limpiar tokens y reintentar una vez con sesion fresca antes de rendirse.
+          Logger.w(TAG, "VYBRA v72: tiers agotados para $videoId, reintento con sesion fresca")
+          runCatching { ServiceList.YouTube.tokens = "" }
+          YoutubeApiDecoder.setLocalDecoder(faradayDecoder)
+          pipePipeStreams(videoId, LOCAL_TIER)?.let { return it }
+          YoutubeApiDecoder.setLocalDecoder(null)
+          pipePipeStreams(videoId, REMOTE_TIER)?.let { return it }
+          return braveStreams(videoId)"""
+          assert viejo in s, 'no se encontro tier3'
+          s = s.replace(viejo, nuevo, 1)
+          p.write_text(s)
+          print('resiliencia extractor OK')
+          PYEOF
       - name: Quitar res duplicados de Go main
         run: rm -rf goAndroidApp/src/main/res
       - name: Universal - splits con armeabi-v7a + arm64-v8a + x86_64
@@ -100,4 +125,4 @@ jobs:
 
 # v69 panel VYBRA: QuickJS 1.1.3 + reintento IO/timeout, nombre VYBRA
 
-# Rebuild universal v71: sin chequeo aplicacion no oficial
+# Rebuild universal v72: marca/badge restaurados + resiliencia extractor
