@@ -126,3 +126,5 @@ jobs:
 # v69 panel VYBRA: QuickJS 1.1.3 + reintento IO/timeout, nombre VYBRA
 
 # Rebuild universal v72: marca/badge restaurados + resiliencia extractor
+
+# v72 rebuild FontWeight
