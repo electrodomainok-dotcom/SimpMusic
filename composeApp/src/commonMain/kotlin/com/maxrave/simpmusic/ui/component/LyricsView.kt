@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.component
 
+import com.maxrave.simpmusic.ui.tips.TipLayer
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -90,7 +91,6 @@ import com.maxrave.simpmusic.viewModel.SharedViewModel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import java.text.Bidi
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sqrt
@@ -1078,13 +1078,7 @@ private fun AnimatedWord(
     // Null keeps Classic's DimRichPendingColor untouched.
     pendingColorOverride: Color? = null,
 ) {
-    val wordBidi =
-        remember(word, lineDirection) {
-            val fallback =
-                if (lineDirection == LayoutDirection.Rtl) Bidi.DIRECTION_DEFAULT_RIGHT_TO_LEFT else Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT
-            Bidi(word, fallback)
-        }
-    val wordDirection = if (wordBidi.baseIsLeftToRight()) TextDirection.Ltr else TextDirection.Rtl
+    val (wordDirection, wordIsLeftToRight) = rememberWordBidi(word, lineDirection)
     val style =
         typo().headlineLarge.copy(
             fontSize = customFontSize ?: typo().headlineLarge.fontSize,
@@ -1215,7 +1209,7 @@ private fun AnimatedWord(
                 translationY = -eased * EMP_RISE_EM * amount * fontPx
             },
     ) {
-        if (!wordBidi.isLeftToRight) {
+        if (!wordIsLeftToRight) {
             // Keep Arabic shaping and combining marks intact, including RTL words in an LTR line.
             ShapedLyricsWord(
                 word = word,
@@ -1414,21 +1408,24 @@ fun FullscreenLyricsSheet(
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
         shape = RectangleShape,
     ) {
-        FullscreenLyricsContent(
-            sharedViewModel = sharedViewModel,
-            navController = navController,
-            color = color,
-            state = state,
-            actions = actions,
-            nowPlayingStyle = nowPlayingStyle,
-            // A dismiss the page asks for itself slides the sheet away before it leaves
-            // composition, instead of cutting it off mid-screen.
-            onDismiss = {
-                coroutineScope.launch {
-                    sheetState.hide()
-                    onDismiss()
-                }
-            },
-        )
+        // A tip layer of its own: it covers the player, whose tips must wait.
+        TipLayer {
+            FullscreenLyricsContent(
+                sharedViewModel = sharedViewModel,
+                navController = navController,
+                color = color,
+                state = state,
+                actions = actions,
+                nowPlayingStyle = nowPlayingStyle,
+                // A dismiss the page asks for itself slides the sheet away before it leaves
+                // composition, instead of cutting it off mid-screen.
+                onDismiss = {
+                    coroutineScope.launch {
+                        sheetState.hide()
+                        onDismiss()
+                    }
+                },
+            )
+        }
     }
 }

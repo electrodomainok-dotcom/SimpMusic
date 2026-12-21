@@ -1,5 +1,8 @@
 package com.maxrave.simpmusic.ui.screen.home
 
+import com.maxrave.simpmusic.ui.tips.FeatureTip
+import com.maxrave.simpmusic.ui.tips.FeatureTipCoordinator
+import com.maxrave.ktorext.getEngine
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -12,7 +15,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
@@ -90,7 +92,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -109,6 +110,7 @@ import com.kmpalette.rememberDominantColorState
 import com.maxrave.common.CHART_SUPPORTED_COUNTRY
 import com.maxrave.common.Config
 import com.maxrave.domain.data.model.browse.album.Track
+import com.maxrave.domain.utils.Telemetry
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.intent.GenericIntent
@@ -122,7 +124,6 @@ import com.maxrave.domain.utils.toTrack
 import com.maxrave.logger.Logger
 import com.maxrave.simpmusic.Platform
 import com.maxrave.simpmusic.expect.openUrl
-import com.maxrave.simpmusic.expect.vybraEsGo
 import com.maxrave.simpmusic.expect.ui.DesktopMiniPlayerClearance
 import com.maxrave.simpmusic.expect.ui.HorizontalScrollBar
 import com.maxrave.simpmusic.expect.ui.VerticalScrollBar
@@ -144,6 +145,7 @@ import com.maxrave.simpmusic.ui.component.DropdownButton
 import com.maxrave.simpmusic.ui.component.EndOfPage
 import com.maxrave.simpmusic.ui.component.ExpandableChip
 import com.maxrave.simpmusic.ui.component.FootgunsStarDialog
+import com.maxrave.simpmusic.ui.component.HelpFeedbackSheet
 import com.maxrave.simpmusic.ui.component.HomeDiscoverSection
 import com.maxrave.simpmusic.ui.component.HomeItem
 import com.maxrave.simpmusic.ui.component.HomeItemContentPlaylist
@@ -163,6 +165,7 @@ import com.maxrave.simpmusic.ui.component.SectionHeaderButton
 import com.maxrave.simpmusic.ui.component.ShareSavedLyricsDialog
 import com.maxrave.simpmusic.ui.component.homeCardAspectRatio
 import com.maxrave.simpmusic.ui.component.rememberHolderPainter
+import com.maxrave.simpmusic.ui.icon.Help
 import com.maxrave.simpmusic.ui.icon.Notifications
 import com.maxrave.simpmusic.ui.icon.Person
 import com.maxrave.simpmusic.ui.icon.SimpIcons
@@ -202,7 +205,6 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
 import io.ktor.http.Url
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -211,7 +213,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import simpmusic.composeapp.generated.resources.vybra_music_logo
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.all
 import simpmusic.composeapp.generated.resources.cancel
@@ -233,6 +234,7 @@ import simpmusic.composeapp.generated.resources.log_in_to_YouTube
 import simpmusic.composeapp.generated.resources.log_in_warning
 import simpmusic.composeapp.generated.resources.mood
 import simpmusic.composeapp.generated.resources.notification
+import simpmusic.composeapp.generated.resources.help_and_feedback
 import simpmusic.composeapp.generated.resources.party
 import simpmusic.composeapp.generated.resources.play_all
 import simpmusic.composeapp.generated.resources.quick_picks
@@ -307,6 +309,7 @@ fun HomeScreen(
     val moodMomentAndGenre by viewModel.exploreMoodItem.collectAsStateWithLifecycle()
     val chartLoading by viewModel.loadingChart.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
+    val offlineOnly by viewModel.offlineOnly.collectAsStateWithLifecycle()
     val regionChart by viewModel.regionCodeChart.collectAsStateWithLifecycle()
     val reloadDestination by sharedViewModel.reloadDestination.collectAsStateWithLifecycle()
     val pullToRefreshState = rememberPullToRefreshState()
@@ -356,7 +359,7 @@ fun HomeScreen(
     // leaving the tint as it was.
     val headerImage by viewModel.homeBackground.collectAsStateWithLifecycle()
     var headerImageFailed by remember(headerImage) { mutableStateOf(false) }
-    val networkLoader = rememberNetworkLoader(HttpClient(CIO))
+    val networkLoader = rememberNetworkLoader(HttpClient(getEngine()))
     val dominantColorState =
         rememberDominantColorState(
             defaultColor = backgroundColor,
@@ -457,9 +460,6 @@ fun HomeScreen(
         }
     }
     LaunchedEffect(openAppTime, shareLyricsPermissions) {
-        // VYBRA: sin carteles al entrar (review, blog, estrella GitHub, letras).
-        return@LaunchedEffect
-        @Suppress("UNREACHABLE_CODE")
         Logger.w("HomeScreen", "openAppTime: $openAppTime, shareLyricsPermissions: $shareLyricsPermissions")
         if (openAppTime >= 10 && openAppTime % 10 == 0 && openAppTime <= 50) {
             showReviewDialog = true
@@ -586,47 +586,51 @@ fun HomeScreen(
     // open count and the lyrics-sharing flag load just after the first frame) and for the update check
     // started at launch, however long that takes, so an update dialog comes first. Then it takes the
     // first banner this version has not shown yet.
+    var promoDecisionDone by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        // VYBRA: sin banner promocional al entrar.
-        return@LaunchedEffect
-        @Suppress("UNREACHABLE_CODE")
-        if (promoLaunchDecided) return@LaunchedEffect
-        // Marked at the start, not the end: leaving Home cancels this for good (by then the user is
-        // busy elsewhere), and a value written while Home is being left would not be saved.
-        promoLaunchDecided = true
-        snapshotFlow { openAppTime }.first { it > 0 }
-        delay(PROMO_SETTLE_MS)
-        sharedViewModel.isCheckingUpdate.first { !it }
-        if (userStarted) {
-            Logger.i("Promo", "Skipped: the user started before the banner's turn")
-            return@LaunchedEffect
-        }
-        val localTracking = sharedViewModel.getLocalTrackingEnabled().first() == TRUE
-        val youTubeLoggedIn = sharedViewModel.getYouTubeLoggedIn().first() == TRUE
-        val shown = sharedViewModel.shownPromos()
-        val promos = sharedViewModel.cachedPromos().first()
-        val os = osRequirementOf(getPlatform().osName())
-        val eligible = eligiblePromos(promos, VersionManager.getVersionName(), language, localTracking, youTubeLoggedIn, os)
-        val banner =
-            eligible
-                .firstOrNull { (promo, _) -> promo.id.orEmpty() !in shown }
-                ?.let { (promo, url) -> PromoBannerData(id = promo.id.orEmpty(), imageUrl = url, link = promo.link.orEmpty()) }
-        when {
-            banner == null ->
-                Logger.i(
-                    "Promo",
-                    "Nothing to show: ${eligible.size} of ${promos.size} banners usable here " +
-                        "(local tracking ${if (localTracking) "on" else "off"}, " +
-                        "YouTube ${if (youTubeLoggedIn) "signed in" else "signed out"}), " +
-                        "already shown in ${VersionManager.getVersionName()}: $shown",
-                )
-
-            userStarted -> Logger.i("Promo", "Skipped ${banner.id}: the user started before its turn")
-
-            else -> {
-                Logger.i("Promo", "Picked ${banner.id}, waiting for its turn")
-                promoBanner = banner
+        // Home's tooltips wait until this decision is over, and for the banner it picks.
+        try {
+            if (promoLaunchDecided) return@LaunchedEffect
+            // Marked at the start, not the end: leaving Home cancels this for good (by then the user is
+            // busy elsewhere), and a value written while Home is being left would not be saved.
+            promoLaunchDecided = true
+            snapshotFlow { openAppTime }.first { it > 0 }
+            delay(PROMO_SETTLE_MS)
+            sharedViewModel.isCheckingUpdate.first { !it }
+            if (userStarted) {
+                Logger.i("Promo", "Skipped: the user started before the banner's turn")
+                return@LaunchedEffect
             }
+            val localTracking = sharedViewModel.getLocalTrackingEnabled().first() == TRUE
+            val youTubeLoggedIn = sharedViewModel.getYouTubeLoggedIn().first() == TRUE
+            val shown = sharedViewModel.shownPromos()
+            val promos = sharedViewModel.cachedPromos().first()
+            val os = osRequirementOf(getPlatform().osName())
+            val eligible = eligiblePromos(promos, VersionManager.getVersionName(), language, localTracking, youTubeLoggedIn, os)
+            val banner =
+                eligible
+                    .firstOrNull { (promo, _) -> promo.id.orEmpty() !in shown }
+                    ?.let { (promo, url) -> PromoBannerData(id = promo.id.orEmpty(), imageUrl = url, link = promo.link.orEmpty()) }
+            when {
+                banner == null ->
+                    Logger.i(
+                        "Promo",
+                        "Nothing to show: ${eligible.size} of ${promos.size} banners usable here " +
+                            "(local tracking ${if (localTracking) "on" else "off"}, " +
+                            "YouTube ${if (youTubeLoggedIn) "signed in" else "signed out"}), " +
+                            "already shown in ${VersionManager.getVersionName()}: $shown",
+                    )
+
+                userStarted -> Logger.i("Promo", "Skipped ${banner.id}: the user started before its turn")
+
+                else -> {
+                    Logger.i("Promo", "Picked ${banner.id}, waiting for its turn")
+                    promoBanner = banner
+                }
+            }
+    
+        } finally {
+            promoDecisionDone = true
         }
     }
     // Everything that keeps the banner off screen: any other dialog (it waits its turn behind them),
@@ -638,6 +642,9 @@ fun HomeScreen(
             if (getPlatform() == Platform.Desktop) Lifecycle.State.STARTED else Lifecycle.State.RESUMED,
         )
     val promoBlocked = otherDialogOpen || nowPlayingOpen || !homeInFront
+    val tipCoordinator = koinInject<FeatureTipCoordinator>()
+    val homeTipHold = !promoDecisionDone || promoBanner != null || otherDialogOpen
+    LaunchedEffect(homeTipHold) { tipCoordinator.setHold("home_promo", homeTipHold) }
     // It draws only once the banner has gone a moment unblocked since it was decided. The wait belongs
     // to that banner, so nothing left over from before it arrived can let it through early: it never
     // flashes in the gap between two dialogs, and the update dialog, raised a frame after its check
@@ -659,11 +666,15 @@ fun HomeScreen(
         }
     }
     promoBanner?.takeIf { it == promoClearFor && !promoBlocked }?.let { banner ->
-        LaunchedEffect(banner.id) { Logger.i("Promo", "On screen: ${banner.id}") }
+        LaunchedEffect(banner.id) {
+            Logger.i("Promo", "On screen: ${banner.id}")
+            Telemetry.event("promo", "id" to banner.id, "action" to "shown")
+        }
         PromoBanner(
             banner = banner,
             onOpen = {
                 Logger.i("Promo", "Opened ${banner.id}: ${banner.link}")
+                Telemetry.event("promo", "id" to banner.id, "action" to "opened")
                 promoBanner = null
                 sharedViewModel.markPromoShown(banner.id)
                 val link = banner.link
@@ -684,6 +695,7 @@ fun HomeScreen(
             },
             onClose = {
                 Logger.i("Promo", "Closed ${banner.id}")
+                Telemetry.event("promo", "id" to banner.id, "action" to "closed")
                 promoBanner = null
                 sharedViewModel.markPromoShown(banner.id)
             },
@@ -776,11 +788,12 @@ fun HomeScreen(
                 )
             },
         ) {
-            Crossfade(targetState = loading, label = "Home Shimmer") { loading ->
+            Crossfade(targetState = loading && !offlineOnly, label = "Home Shimmer") { loading ->
                 if (!loading) {
-                    if (homeData.isEmpty()) {
+                    if (homeData.isEmpty() || offlineOnly) {
                         OfflineErrorState(
-                            onRetry = onRefresh,
+                            offlineOnly = offlineOnly,
+                            onRetry = if (offlineOnly) viewModel::turnOffOfflineOnly else onRefresh,
                             onOpenDownloaded = {
                                 navController.navigate(
                                     LibraryDynamicPlaylistDestination(
@@ -1108,27 +1121,6 @@ fun HomeScreen(
                         onSettings = { navController.navigate(SettingsDestination) },
                     )
                 }
-                // VYBRA: en Music, el logo violeta de siempre junto al nombre,
-                // con el toque profesional de la version anterior. Go: solo texto.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp),
-                ) {
-                    if (!vybraEsGo()) {
-                        Image(
-                            painter = painterResource(Res.drawable.vybra_music_logo),
-                            contentDescription = "Vybra Music",
-                            modifier = Modifier.height(40.dp),
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                    }
-                    Text(
-                        text = if (vybraEsGo()) "Vybra Go" else "Vybra Music",
-                        style = typo().titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                    )
-                }
                 Row(
                     modifier =
                         Modifier
@@ -1137,11 +1129,13 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.padding(start = 16.dp, end = 8.dp)) {
-                        HomeAccountButton(
-                            accountName = accountInfo?.first,
-                            thumbnailUrl = accountInfo?.second,
-                            navController = navController,
-                        )
+                        FeatureTip("home_avatar") {
+                            HomeAccountButton(
+                                accountName = accountInfo?.first,
+                                thumbnailUrl = accountInfo?.second,
+                                navController = navController,
+                            )
+                        }
                     }
                     BoxWithConstraints(
                         Modifier
@@ -1173,19 +1167,21 @@ fun HomeScreen(
                                     moodExpanded = false
                                     viewModel.setParams(null)
                                 }
-                                ExpandableChip(
-                                    text = stringResource(Res.string.mood),
-                                    options = homeMoods.map { stringResource(it.first) },
-                                    selectedIndex = homeMoods.indexOfFirst { it.second == params }.takeIf { it >= 0 },
-                                    expanded = moodExpanded,
-                                    onExpandedChange = { moodExpanded = it },
-                                    onSelect = { index ->
-                                        moodExpanded = false
-                                        viewModel.setParams(homeMoods[index].second)
-                                    },
-                                    isAnimated = loading,
-                                    backdrop = chipBackdrop,
-                                )
+                                FeatureTip("home_moods") {
+                                    ExpandableChip(
+                                        text = stringResource(Res.string.mood),
+                                        options = homeMoods.map { stringResource(it.first) },
+                                        selectedIndex = homeMoods.indexOfFirst { it.second == params }.takeIf { it >= 0 },
+                                        expanded = moodExpanded,
+                                        onExpandedChange = { moodExpanded = it },
+                                        onSelect = { index ->
+                                            moodExpanded = false
+                                            viewModel.setParams(homeMoods[index].second)
+                                        },
+                                        isAnimated = loading,
+                                        backdrop = chipBackdrop,
+                                    )
+                                }
                             }
                             if (!createPinned) {
                                 Box(Modifier.padding(start = 8.dp)) { createActions() }
@@ -1262,6 +1258,7 @@ private fun HomeAccountButton(
     navController: NavController,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    var showHelp by remember { mutableStateOf(false) }
     // Sign-out blanks the stored account name, so a blank name is the signed-out state.
     val signedIn = !accountName.isNullOrBlank()
     val displayName = if (signedIn) accountName.orEmpty() else stringResource(Res.string.guest)
@@ -1320,6 +1317,15 @@ private fun HomeAccountButton(
                     navController.navigate(NotificationDestination)
                 },
             )
+            // Where YouTube Music keeps it too: profile picture > Help & feedback.
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.help_and_feedback), style = typo().bodyMedium) },
+                leadingIcon = { Icon(SimpIcons.Help, contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    showHelp = true
+                },
+            )
             if (!signedIn) {
                 Button(
                     onClick = {
@@ -1336,6 +1342,7 @@ private fun HomeAccountButton(
             }
         }
     }
+    if (showHelp) HelpFeedbackSheet(onDismiss = { showHelp = false })
 }
 
 @Composable

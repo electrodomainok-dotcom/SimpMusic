@@ -31,6 +31,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import multiplatform.network.cmptoast.AppContext
+import com.maxrave.ktorext.network.applyAppNetwork
 import okhttp3.OkHttpClient
 import okio.FileSystem
 import org.koin.android.ext.koin.androidContext
@@ -40,12 +41,14 @@ import org.koin.core.component.get
 import org.koin.core.component.inject
 import org.koin.core.context.loadKoinModules
 import org.koin.core.context.startKoin
+import com.maxrave.simpmusic.carlights.carLightsModule
 import org.koin.core.logger.Level
 import org.simpmusic.crashlytics.configCrashlytics
 import org.simpmusic.discord.configDiscord
 import org.simpmusic.lastfm.configLastfm
 import java.io.File
 import java.lang.reflect.Field
+import com.maxrave.simpmusic.utils.SmallerArtworkInterceptor
 
 class SimpMusicApplication :
     Application(),
@@ -60,7 +63,7 @@ class SimpMusicApplication :
         super.onCreate()
         // First, so the rest of startup reaches the App log too (Settings → Developer option).
         Logger.enableFileLogging(File(filesDir, "logs").path)
-        configCrashlytics(this, BuildKonfig.sentryDsn)
+        configCrashlytics(this, BuildKonfig.sentryDsn, isDevBuild = BuildConfig.DEBUG)
         configLastfm(BuildKonfig.lastfmApiKey, BuildKonfig.lastfmSecret)
         // Before Koin: DiscordRepository is created at start and reads which login this build uses.
         configDiscord(BuildKonfig.discordClientId)
@@ -76,6 +79,7 @@ class SimpMusicApplication :
                 ),
             )
             loadKoinModules(viewModelModule)
+            loadKoinModules(carLightsModule)
         }
         // provide custom configuration
         val workConfig =
@@ -135,11 +139,12 @@ class SimpMusicApplication :
             ImageLoader
                 .Builder(context)
                 .components {
+                    add(SmallerArtworkInterceptor())
                     add(NetworkFirstInterceptor { imageLoader })
                     add(
                         OkHttpNetworkFetcherFactory(
                             callFactory = {
-                                OkHttpClient()
+                                OkHttpClient.Builder().applyAppNetwork().build()
                             },
                         ),
                     )

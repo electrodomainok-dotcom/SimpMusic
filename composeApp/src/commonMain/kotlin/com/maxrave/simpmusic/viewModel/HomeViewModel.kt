@@ -4,16 +4,17 @@ import androidx.lifecycle.viewModelScope
 import com.maxrave.common.SELECTED_LANGUAGE
 import com.maxrave.common.SUPPORTED_LANGUAGE
 import com.maxrave.domain.data.entities.SongEntity
+import com.maxrave.domain.data.model.blocked.withoutBlocked
 import com.maxrave.domain.data.model.home.HomeDataCombine
 import com.maxrave.domain.data.model.home.HomeItem
 import com.maxrave.domain.data.model.home.chart.Chart
 import com.maxrave.domain.data.model.mood.Mood
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.domain.manager.DataStoreManager.Values.TRUE
+import com.maxrave.domain.repository.BlockedContentRepository
 import com.maxrave.domain.repository.HomeRepository
 import com.maxrave.domain.utils.Resource
 import com.maxrave.logger.Logger
-import com.maxrave.simpmusic.expect.vybraEsGo
 import com.maxrave.simpmusic.viewModel.base.BaseViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -34,10 +35,15 @@ import simpmusic.composeapp.generated.resources.music_video
 import simpmusic.composeapp.generated.resources.new_release
 import simpmusic.composeapp.generated.resources.song
 import simpmusic.composeapp.generated.resources.view_count
+import com.maxrave.domain.manager.NetworkPrefs
+import com.maxrave.ktorext.network.AppNetwork
+import kotlinx.coroutines.flow.map
+import com.maxrave.domain.manager.DataStoreManager.Values.FALSE
 
 class HomeViewModel(
     private val dataStoreManager: DataStoreManager,
     private val homeRepository: HomeRepository,
+    private val blockedContentRepository: BlockedContentRepository,
 ) : BaseViewModel() {
     private val _homeItemList: MutableStateFlow<List<HomeItem>> =
         MutableStateFlow(arrayListOf())
@@ -91,20 +97,42 @@ class HomeViewModel(
     private val _homeBackground: MutableStateFlow<String?> = MutableStateFlow(null)
     val homeBackground: StateFlow<String?> = _homeBackground
 
+    // Downloaded music only: Home shows its own state instead of the feed.
+    private val _offlineOnly = MutableStateFlow(false)
+    val offlineOnly: StateFlow<Boolean> = _offlineOnly
+
+    fun turnOffOfflineOnly() {
+        viewModelScope.launch { dataStoreManager.putString(NetworkPrefs.OFFLINE_ONLY, FALSE) }
+    }
+
     init {
-        // VYBRA: sin cartel de cuenta de YouTube Music al entrar.
+        if (runBlocking { dataStoreManager.cookie.first() }.isEmpty() &&
+            runBlocking {
+                dataStoreManager.shouldShowLogInRequiredAlert.first() == TRUE
+            }
+        ) {
+            _showLogInAlert.update { true }
+        }
         homeJob = Job()
         viewModelScope.launch {
-            // VYBRA Music: mixes de America Latina (reggaeton/urbano latino
-            // entre lo mas escuchado). Una sola vez se siembra region AR,
-            // idioma es y chart AR; despues manda lo que elija el usuario
-            // en Ajustes. Sin esto, el default upstream es VN/en/chart global.
-            if (!vybraEsGo() && dataStoreManager.getString("vybra_latam_seed_v1").first() == null) {
-                dataStoreManager.setLocation("AR")
-                dataStoreManager.putString(SELECTED_LANGUAGE, "es-ES")
-                dataStoreManager.setChartKey("AR")
-                dataStoreManager.putString("vybra_latam_seed_v1", "1")
+            dataStoreManager.getString(NetworkPrefs.OFFLINE_ONLY).map { it == TRUE }.distinctUntilChanged().collect { on ->
+                val wasOn = _offlineOnly.value
+                _offlineOnly.value = on
+                if (wasOn && !on) {
+                    // The network gate opens when AppNetwork hears of it, which can be a moment after this.
+                    AppNetwork.settings.first { !it.offlineOnly }
+                    getHomeItemList(params.value)
+                }
             }
+        }
+        // A page arrives without what was blocked before it; this takes out what is blocked while it is up.
+        viewModelScope.launch {
+            blockedContentRepository.blocked.collect { blocked ->
+                _homeItemList.update { it.withoutBlocked(blocked) }
+                _newRelease.update { it.withoutBlocked(blocked) }
+            }
+        }
+        viewModelScope.launch {
             regionCodeChart.value = dataStoreManager.chartKey.first()
             exploreChart(regionCodeChart.value ?: "ZZ")
             language = dataStoreManager.getString(SELECTED_LANGUAGE).first()

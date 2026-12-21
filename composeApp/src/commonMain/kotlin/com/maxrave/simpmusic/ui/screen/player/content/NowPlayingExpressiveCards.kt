@@ -1,5 +1,6 @@
 package com.maxrave.simpmusic.ui.screen.player.content
 
+import com.maxrave.simpmusic.ui.tips.FeatureTip
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -116,14 +117,18 @@ import org.jetbrains.compose.resources.stringResource
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.artists
 import simpmusic.composeapp.generated.resources.description
+import simpmusic.composeapp.generated.resources.kugou
 import simpmusic.composeapp.generated.resources.like_and_dislike
 import simpmusic.composeapp.generated.resources.line_synced
+import simpmusic.composeapp.generated.resources.lrc_red
 import simpmusic.composeapp.generated.resources.lyrics
 import simpmusic.composeapp.generated.resources.lyrics_offset
+import simpmusic.composeapp.generated.resources.lyrics_provided_by
 import simpmusic.composeapp.generated.resources.lyrics_provider_betterlyrics
 import simpmusic.composeapp.generated.resources.lyrics_provider_lrc
 import simpmusic.composeapp.generated.resources.lyrics_provider_simpmusic
 import simpmusic.composeapp.generated.resources.lyrics_provider_youtube
+import simpmusic.composeapp.generated.resources.netease
 import simpmusic.composeapp.generated.resources.offline_mode
 import simpmusic.composeapp.generated.resources.published_at
 import simpmusic.composeapp.generated.resources.rate_lyrics
@@ -628,15 +633,17 @@ internal fun ExpressiveBelowTheFold(
                             Spacer(modifier = Modifier.width(8.dp))
                         }
                         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                            IconButton(
-                                onClick = { showShareLyricsSheet = true },
-                            ) {
-                                Icon(
-                                    imageVector = SimpIcons.Share,
-                                    contentDescription = stringResource(Res.string.share_lyrics),
-                                    tint = colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp),
-                                )
+                            FeatureTip("lyrics_share", enabled = state.screenData.lyricsData != null) {
+                                IconButton(
+                                    onClick = { showShareLyricsSheet = true },
+                                ) {
+                                    Icon(
+                                        imageVector = SimpIcons.Share,
+                                        contentDescription = stringResource(Res.string.share_lyrics),
+                                        tint = colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
                             }
                         }
                         Spacer(modifier = Modifier.width(8.dp))
@@ -729,6 +736,18 @@ internal fun ExpressiveBelowTheFold(
 
                                     LyricsProvider.BETTER_LYRICS -> {
                                         stringResource(Res.string.lyrics_provider_betterlyrics)
+                                    }
+
+                                    LyricsProvider.LRC_RED -> {
+                                        stringResource(Res.string.lyrics_provided_by, stringResource(Res.string.lrc_red))
+                                    }
+
+                                    LyricsProvider.KUGOU -> {
+                                        stringResource(Res.string.lyrics_provided_by, stringResource(Res.string.kugou))
+                                    }
+
+                                    LyricsProvider.NETEASE -> {
+                                        stringResource(Res.string.lyrics_provided_by, stringResource(Res.string.netease))
                                     }
 
                                     else -> {
@@ -848,7 +867,7 @@ internal fun ExpressiveBelowTheFold(
                         text =
                             stringResource(
                                 Res.string.view_count,
-                                "%,d".format(state.screenData.songInfoData?.viewCount),
+                                com.maxrave.simpmusic.extension.formatGroupedNumber(state.screenData.songInfoData?.viewCount),
                             ),
                         style = typo().labelMedium,
                         color = Color.White,

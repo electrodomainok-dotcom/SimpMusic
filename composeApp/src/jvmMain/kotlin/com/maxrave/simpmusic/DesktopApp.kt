@@ -48,10 +48,14 @@ import com.maxrave.simpmusic.ui.theme.isDarkTheme
 import com.maxrave.simpmusic.utils.ComposeResUtils
 import com.maxrave.simpmusic.utils.NetworkFirstInterceptor
 import com.maxrave.simpmusic.utils.VersionManager
+import com.maxrave.domain.utils.Telemetry
+import com.maxrave.domain.utils.TelemetrySink
+import io.sentry.metrics.SentryMetricsParameters
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.viewModel.changeLanguageNative
 import dev.nucleusframework.composenativetray.tray.api.Tray
 import dev.nucleusframework.core.runtime.SingleInstanceManager
+import io.sentry.ScopeCallback
 import io.sentry.ScopeType
 import io.sentry.Sentry
 import io.sentry.SentryLevel
@@ -68,6 +72,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import multiplatform.network.cmptoast.ToastHost
 import multiplatform.network.cmptoast.showToast
+import com.maxrave.ktorext.network.applyAppNetwork
 import okhttp3.OkHttpClient
 import okio.FileSystem
 import org.jetbrains.compose.resources.getString
@@ -96,9 +101,18 @@ import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 import java.io.File
 import java.security.MessageDigest
+import java.util.UUID
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import javax.swing.Timer
 
 private const val SENTRY_APP_OPEN = "app.open"
+
+/**
+ * How long a second instance on macOS waits for the link it was launched with before it hands over to the
+ * running one. macOS sends that link as an Apple Event once the app has finished launching, never in args.
+ */
+private const val MAC_LINK_WAIT_MS = 3_000L
 
 /**
  * Any `scheme://…` command-line argument. RFC 3986 §3.1 allows ALPHA followed by
@@ -147,10 +161,13 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
     // macOS: receives URI via Desktop open URI handler (app already running or launched via scheme)
     // Windows/Linux: receives URI as command-line argument
     val isMacOS = System.getProperty("os.name", "").contains("Mac", ignoreCase = true)
+    // The first link macOS hands this process. A second instance waits on it below to forward it.
+    val macLaunchLink = CompletableFuture<String>()
     if (isMacOS && java.awt.Desktop.isDesktopSupported()) {
         val desktop = java.awt.Desktop.getDesktop()
         try {
             desktop.setOpenURIHandler { event ->
+                macLaunchLink.complete(event.uri.toString())
                 DesktopDeepLinkHandler.onNewUri(event.uri.toString())
             }
         } catch (_: UnsupportedOperationException) {
@@ -187,9 +204,24 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
     //
     // A second instance forwards its deep link inside the restore request itself: the library
     // writes it before the request appears, so the running instance never looks too early (#2894).
+    //
+    // On macOS the link is not in args: it arrives as an Apple Event after launch, which a second instance
+    // used to miss by returning first. That second instance is what macOS starts when the app that owns the
+    // scheme (the installed SimpMusic) is not the one running, e.g. a hot reload run during a Discord or
+    // Last.fm login. It now waits for the link before the request is moved into place. Only a second
+    // instance runs this block, so a normal launch never waits.
     val isSingleInstance =
         SingleInstanceManager.isSingleInstance(
-            onRestoreFileCreated = { deepLinkArg?.let { DesktopDeepLinkHandler.writePendingUri(this, it) } },
+            onRestoreFileCreated = {
+                val link =
+                    deepLinkArg
+                        ?: if (isMacOS) {
+                            runCatching { macLaunchLink.get(MAC_LINK_WAIT_MS, TimeUnit.MILLISECONDS) }.getOrNull()
+                        } else {
+                            null
+                        }
+                link?.let { DesktopDeepLinkHandler.writePendingUri(this, it) }
+            },
             onRestoreRequest = {
                 DesktopDeepLinkHandler.readPendingUri(this)
                 DesktopRestoreSignal.request()
@@ -240,17 +272,32 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
         Sentry.init { options ->
             options.dsn = BuildKonfig.sentryDsn
             options.release = "simpmusic-desktop@${VersionManager.getVersionName()}"
+            // Runs started by desktopApp's JavaExec tasks (run, hotRunJvm) carry -Dsimpmusic.dev=true, as AppIdentity reads above.
+            options.environment = if (System.getProperty("simpmusic.dev") == "true") "development" else "production"
             options.setDiagnosticLevel(SentryLevel.ERROR)
             options.distinctId = installationId
             options.isSendDefaultPii = true
             options.setTracesSampler { context -> if (context.transactionContext.name == SENTRY_APP_OPEN) 1.0 else 0.0 }
+            // On the JVM the SDK adds the computer's hostname to every metric as server.address.
+            options.metrics.setBeforeSend { metric, _ ->
+                metric.attributes?.remove("server.address")
+                metric
+            }
         }
         // sentry-java fills in no OS context on the JVM (only sentry-android does). The global scope reaches
         // every event and the app.open transaction, on every thread.
-        Sentry.configureScope(ScopeType.GLOBAL) { it.contexts.setOperatingSystem(desktopOs()) }
+        val os = desktopOs()
+        Sentry.configureScope(ScopeType.GLOBAL) { it.contexts.setOperatingSystem(os) }
         if (installationId != null) Sentry.setUser(User().apply { id = installationId })
         Sentry.startSession()
         Sentry.startTransaction(SENTRY_APP_OPEN, SENTRY_APP_OPEN).finish()
+        // The JVM SDK adds no OS to metrics; same keys as Android's, values as Sentry shows them on crashes.
+        Telemetry.devicePersona =
+            buildMap {
+                os.name?.let { put("os.name", it) }
+                os.version?.let { put("os.version", it) }
+            }
+        Telemetry.sink = DesktopTelemetrySink
     }
 
     val mediaPlayerHandler by inject<MediaPlayerHandler>(MediaPlayerHandler::class.java)
@@ -259,6 +306,10 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
             when (type) {
                 ToastType.ExplicitContent -> {
                     runBlocking { getString(Res.string.explicit_content_blocked) }
+                }
+
+                ToastType.NotDownloaded -> {
+                    runBlocking { ComposeResUtils.getResString(ComposeResUtils.StringType.OFFLINE_ONLY_NOT_DOWNLOADED) }
                 }
 
                 is ToastType.PlayerError -> {
@@ -271,9 +322,14 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
             },
         )
     }
+    // A stack trace when there is one (mpv's own errors have none); otherwise the old message, so those issues keep grouping.
     mediaPlayerHandler.pushPlayerError = { error ->
-        Sentry.withScope { scope ->
-            Sentry.captureMessage("Player Error: ${error.message}, code: ${error.errorCode}, code name: ${error.errorCodeName}")
+        val tags = ScopeCallback { scope -> Telemetry.playerErrorTags(error).forEach { (key, value) -> scope.setTag(key, value) } }
+        val cause = error.cause
+        if (cause != null) {
+            Sentry.captureException(cause, tags)
+        } else {
+            Sentry.captureMessage("Player Error: ${error.message}, code: ${error.errorCode}, code name: ${error.errorCodeName}", tags)
         }
     }
 
@@ -501,7 +557,7 @@ fun runDesktopApp(args: Array<String> = emptyArray()) {
                                 add(
                                     OkHttpNetworkFetcherFactory(
                                         callFactory = {
-                                            OkHttpClient()
+                                            OkHttpClient.Builder().applyAppNetwork().build()
                                         },
                                     ),
                                 )
@@ -563,8 +619,8 @@ private object DesktopRestoreSignal {
 
 /**
  * The OS's own machine id, hashed so the raw value never leaves the machine: stable across launches
- * and reinstalls without storing anything. Null when the OS will not say. Blocking (runs a process on
- * Windows and macOS).
+ * and reinstalls without storing anything. When the OS will not say, a random id kept in ~/.simpmusic
+ * (see [storedInstallationId]). Blocking (runs a process on Windows and macOS).
  */
 private fun machineId(): String? {
     val os = System.getProperty("os.name").orEmpty()
@@ -591,8 +647,34 @@ private fun machineId(): String? {
                 }
             }
         }.getOrNull()
-    if (raw.isNullOrBlank()) return null
+    if (raw.isNullOrBlank()) return storedInstallationId()
     return MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
+}
+
+/** A random id written once to ~/.simpmusic/installation_id, so a machine whose OS gives no id still has one. Null only if the file cannot be written. */
+private fun storedInstallationId(): String? =
+    runCatching {
+        val file = File(getHomeFolderPath(listOf(".simpmusic")), "installation_id")
+        file.takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() }
+            ?: UUID.randomUUID().toString().also {
+                file.parentFile?.mkdirs()
+                file.writeText(it)
+            }
+    }.getOrNull()
+
+private object DesktopTelemetrySink : TelemetrySink {
+    override fun count(
+        name: String,
+        attributes: Map<String, String>,
+    ) = Sentry.metrics().count(name, 1.0, null, SentryMetricsParameters.create(attributes))
+
+    override fun add(
+        name: String,
+        value: Double,
+        attributes: Map<String, String>,
+    ) = Sentry.metrics().distribution(name, value, null, SentryMetricsParameters.create(attributes))
+
+    override fun flush() = Sentry.flush(2_000)
 }
 
 /**

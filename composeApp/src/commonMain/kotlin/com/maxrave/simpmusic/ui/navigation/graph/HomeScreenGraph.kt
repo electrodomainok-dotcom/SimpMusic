@@ -1,5 +1,9 @@
 package com.maxrave.simpmusic.ui.navigation.graph
 
+import com.maxrave.simpmusic.ui.navigation.destination.home.AndroidAutoDestination
+import com.maxrave.simpmusic.ui.screen.home.AndroidAutoScreen
+import com.maxrave.simpmusic.ui.navigation.destination.home.ScrobblingDestination
+import com.maxrave.simpmusic.ui.screen.home.ScrobblingScreen
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -22,6 +26,8 @@ import com.maxrave.simpmusic.ui.screen.other.ApoyoScreen // VYBRA-APOYO-LINEA
 import com.maxrave.simpmusic.ui.screen.other.AppLogScreen
 import com.maxrave.simpmusic.ui.screen.other.CreditScreen
 import com.maxrave.simpmusic.ui.screen.other.RadioBuilderScreen
+import com.maxrave.simpmusic.ui.navigation.destination.home.MediaQualityDestination
+import com.maxrave.simpmusic.ui.screen.home.MediaQualityScreen
 
 fun NavGraphBuilder.homeScreenGraph(
     innerPadding: PaddingValues,
@@ -38,6 +44,24 @@ fun NavGraphBuilder.homeScreenGraph(
     screen<CreditDestination> {
         CreditScreen(
             paddingValues = innerPadding,
+            navController = navController,
+        )
+    }
+    screen<MediaQualityDestination> {
+        MediaQualityScreen(
+            innerPadding = innerPadding,
+            navController = navController,
+        )
+    }
+    screen<AndroidAutoDestination> {
+        AndroidAutoScreen(
+            innerPadding = innerPadding,
+            navController = navController,
+        )
+    }
+    screen<ScrobblingDestination> {
+        ScrobblingScreen(
+            innerPadding = innerPadding,
             navController = navController,
         )
     }
