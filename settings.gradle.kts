@@ -39,6 +39,10 @@ include(
     ":androidApp",
     ":vivoAndroidApp",
     ":goAndroidApp",
+    ":listenbrainz",
+    ":librefm",
+    ":teal",
+    ":lanCast",
     ":composeApp",
     ":desktopApp",
     ":common",
@@ -78,6 +82,10 @@ project(":autoEqService").projectDir = File(serviceDir, "autoEqService")
 project(":lyricsService").projectDir = File(serviceDir, "lyricsService")
 project(":kotlinYtmusicScraper").projectDir = File(serviceDir, "kotlinYtmusicScraper")
 project(":spotify").projectDir = File(serviceDir, "spotify")
+project(":listenbrainz").projectDir = File(serviceDir, "listenbrainz")
+project(":librefm").projectDir = File(serviceDir, "librefm")
+project(":teal").projectDir = File(serviceDir, "teal")
+project(":lanCast").projectDir = File(serviceDir, "lanCast")
 project(":kizzy").projectDir = File(serviceDir, "kizzy")
 project(":discord").projectDir = File(serviceDir, "discord")
 project(":listenTogether").projectDir = File(serviceDir, "listenTogether")
